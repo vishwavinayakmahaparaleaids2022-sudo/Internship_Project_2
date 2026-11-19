@@ -35,124 +35,82 @@ Sports-Retail-Analytics/
 ├── backend/                          # Backend application service (FastAPI)
 │   └── app/
 │       ├── main.py                   # FastAPI application factory & lifespan
-│       ├── api/v1/                   # REST endpoints (/health, /data-status)
+│       ├── api/v1/                   # REST endpoints
+│       │   ├── health.py             # System health probe
+│       │   ├── data_status.py        # Database row counts & integrity
+│       │   ├── analytics/            # Modular analytics endpoints
+│       │   │   ├── overview.py       # High-level sales & operational KPIs
+│       │   │   ├── sales.py          # Monthly, category, top products, payment methods
+│       │   │   ├── customers.py      # Segments, city geography, profile cohorts
+│       │   │   ├── inventory.py      # Warehouse overview, low-stock queue, category stock
+│       │   │   ├── shipping.py       # SLA delivery rates, carrier methods, delay stats
+│       │   │   └── returns.py        # Returns volume, return rates by sport category
+│       │   └── router.py             # v1 APIRouter combining all endpoints
 │       ├── core/                     # Configuration, database session, logging
 │       ├── models/                   # SQLAlchemy 2.0 ORM domain entities
 │       ├── schemas/                  # Pydantic validation & response models
-│       └── services/                 # Excel loader, validator, and import service
+│       │   ├── health.py
+│       │   ├── data_status.py
+│       │   └── analytics/            # Typed analytics request & response schemas
+│       └── services/                 # Business logic & query engines
+│           ├── excel_loader.py       # Workbook extraction & type casting
+│           ├── data_validator.py     # Entity validation & chronology checks
+│           ├── import_service.py     # Idempotent ETL pipeline
+│           └── analytics/            # Analytical computation & query services
 ├── scripts/
 │   └── ingest_data.py                # Command-line ETL ingestion & audit tool
-└── tests/                            # Comprehensive automated test suite
-    ├── conftest.py                   # Pytest fixtures and test database
+└── tests/                            # Comprehensive automated test suite (34 passing tests)
+    ├── conftest.py                   # Pytest fixtures and in-memory static SQLite pool
     ├── test_excel_loader.py          # Workbook parsing & schema conformity
     ├── test_data_validator.py        # Entity integrity, ranges, and FK checks
     ├── test_database_models.py       # ORM mappings, constraints & cascades
     ├── test_import_pipeline.py       # Ingestion & idempotent re-import tests
-    └── test_api_endpoints.py         # Health & data-status API tests
+    ├── test_api_endpoints.py         # Health & data-status API tests
+    └── test_analytics_endpoints.py   # Comprehensive analytics engine calculation tests
 ```
 
 ---
 
-## 🗄 Relational Database Architecture
+## 📊 Analytics Endpoints (Phase 2)
 
-The raw Excel workbook is normalized into 5 core relational tables (3NF) plus an audit log and an analytical view:
+All endpoints return strictly typed, validated JSON models under the `/api/v1` namespace:
 
-```mermaid
-erDiagram
-    PRODUCTS ||--o{ ORDERS : "ordered in"
-    PRODUCTS ||--|| INVENTORY : "tracks stock"
-    CUSTOMERS ||--o{ ORDERS : "places"
-    ORDERS ||--|| SHIPPING : "fulfilled by"
-    
-    PRODUCTS {
-        int product_id PK
-        string product_name
-        string sport_category
-        string brand
-        float price
-        float discount_pct
-        int stock
-        float rating
-        int reorder_level
-    }
-
-    CUSTOMERS {
-        int customer_id PK
-        string customer_name
-        date registration_date
-        string customer_profile
-        string location
-        string customer_segment
-    }
-
-    ORDERS {
-        int order_id PK
-        date order_date
-        int customer_id FK
-        int product_id FK
-        float order_amount
-        int quantity
-        string payment_method
-        string order_status
-    }
-
-    SHIPPING {
-        int order_id PK, FK
-        string shipping_method
-        float shipping_cost
-        string delivery_location
-        date expected_delivery_date
-        date actual_delivery_date
-        int delivery_delay_days
-        string delay_prediction
-    }
-
-    INVENTORY {
-        int product_id PK, FK
-        string product_name
-        int current_stock
-        int reorder_level
-        int stock_in
-        int stock_out
-        string low_stock_alert
-        int future_inventory_requirement
-    }
-```
-
-### Table Structure & Record Counts
-
-| Table Name | Primary Key | Foreign Keys | Row Count | Source Excel Sheet |
-| :--- | :--- | :--- | :--- | :--- |
-| `products` | `product_id` | - | 750 | `Product Management` |
-| `customers` | `customer_id` | - | 750 | `Customer Management` |
-| `orders` | `order_id` | `customer_id`, `product_id` | 750 | `Order & Sales` |
-| `shipping` | `order_id` | `order_id` -> `orders.order_id` | 750 | `Shipping & Delivery` |
-| `inventory` | `product_id` | `product_id` -> `products.product_id` | 750 | `Inventory Management` |
-| `import_logs` | `id` (Auto) | - | Variable | Generated by ETL Service |
-| `v_purchase_history` (View) | `Order ID` | Joins Orders + Customers + Products | 750 | Reconstructs `Purchase History` with zero duplicate storage |
+| Category | Method | Endpoint | Description |
+| :--- | :---: | :--- | :--- |
+| **System** | `GET` | `/api/v1/health` | Service health and SQLite connectivity probe |
+| **System** | `GET` | `/api/v1/data-status` | Database table counts, import history, and data integrity |
+| **Overview** | `GET` | `/api/v1/analytics/overview` | Executive KPIs (Revenue, Orders, Units, Delivery/Return rates) |
+| **Sales** | `GET` | `/api/v1/analytics/sales/monthly` | Monthly orders, units, and gross revenue (Jan–Aug 2026) |
+| **Sales** | `GET` | `/api/v1/analytics/sales/category` | Revenue, order volume, and % share by sport category |
+| **Sales** | `GET` | `/api/v1/analytics/sales/top-products` | Top products ranked by `revenue` or `quantity` (supports `limit`) |
+| **Sales** | `GET` | `/api/v1/analytics/sales/payment-methods` | Order count and revenue by payment channel |
+| **Customers** | `GET` | `/api/v1/analytics/customers/segments` | Metrics across customer segments ('Regular', 'New', 'Occasional', 'Premium') |
+| **Customers** | `GET` | `/api/v1/analytics/customers/cities` | Regional performance across 10 metropolitan locations |
+| **Customers** | `GET` | `/api/v1/analytics/customers/profiles` | Cohort distribution ('Mature', 'Adult', 'Young Adult') |
+| **Inventory** | `GET` | `/api/v1/analytics/inventory/overview` | Warehouse overview, low-stock count, and replenishment demands |
+| **Inventory** | `GET` | `/api/v1/analytics/inventory/low-stock` | Prioritized queue of SKUs at or below safety threshold |
+| **Inventory** | `GET` | `/api/v1/analytics/inventory/category` | SKU count, physical stock, and restock units by category |
+| **Shipping** | `GET` | `/api/v1/analytics/shipping/overview` | SLA performance, on-time vs delayed counts for completed deliveries |
+| **Shipping** | `GET` | `/api/v1/analytics/shipping/methods` | Performance, average cost, and delays across carrier tiers |
+| **Shipping** | `GET` | `/api/v1/analytics/shipping/delays` | Frequency distribution of transit delays and risk summary |
+| **Returns** | `GET` | `/api/v1/analytics/returns` | Return volume, return rates by sport category, and top returned SKUs |
 
 ---
 
-## 🔄 Data Pipeline Workflow
+## 🧮 Calculation Formulas & Business Logic
 
-```
-Excel Workbook (Decathlon_Sports_India.xlsx)
-               │
-               ▼
-   [ExcelDataLoader] ── Checks sheets, casts data types (dates, ints, floats)
-               │
-               ▼
-   [DataValidator]   ── Validates PKs, FKs, numeric ranges, date rules, categoricals
-               │
-               ▼
-   [ImportService]   ── Transactional load, deletes existing in FK reverse order,
-               │         bulk inserts in parent-to-child order, logs audit report
-               ▼
-   [SQLite Database] ── Enforces foreign keys (PRAGMA foreign_keys = ON)
-               │
-               ▼
-   [FastAPI Endpoints] ── Verified via GET /api/v1/health & /api/v1/data-status
-```
+1. **Gross Order Amount**:
+   $$\text{Order Amount} = \text{Product Price} \times \text{Quantity}$$
+   *Notice: As confirmed in the Phase 1 audit, discount is not deducted from Order Amount in the client's dataset. Total sales equals ₹14,519,959.00.*
+2. **Average Order Value (AOV)**:
+   $$\text{AOV} = \frac{\text{Total Gross Sales}}{\text{Total Orders}} = \frac{₹14,519,959}{750} = ₹19,359.95$$
+3. **Delivery Performance Percentage**:
+   $$\text{Delivery Performance \%} = \frac{\text{On-Time Delivered Shipments}}{\text{Total Delivered Shipments}} \times 100 = \frac{182}{501} \times 100 = 36.33\%$$
+   *Notice: Non-delivered orders (Processing, Shipped, Cancelled, Returned) are strictly excluded from the completed delivery denominator.*
+4. **Low-Stock Criterion**:
+   $$\text{Low-Stock Alert} = (\text{Current Stock} \le \text{Reorder Level}) \implies 91 \text{ SKUs}$$
+5. **Return Rate**:
+   $$\text{Return Rate} = \frac{\text{Returned Orders}}{\text{Total Orders}} \times 100 = \frac{28}{750} \times 100 = 3.73\%$$
 
 ---
 
@@ -160,52 +118,28 @@ Excel Workbook (Decathlon_Sports_India.xlsx)
 
 ### 1. Prerequisites
 - Python 3.11+
-- Virtual environment (recommended)
 
-### 2. Install Dependencies
+### 2. Run Database Ingestion
 ```bash
-pip install fastapi uvicorn pydantic pydantic-settings sqlalchemy pandas openpyxl pytest httpx
-```
-
-### 3. Verify Client Dataset Without Ingestion
-```bash
-python scripts/ingest_data.py --verify-only
-```
-
-### 4. Run Data Ingestion / Database Seeding
-```bash
-# Initial import or idempotent run
 python scripts/ingest_data.py
-
-# Force re-import (clears and refreshes SQLite cleanly)
-python scripts/ingest_data.py --force-reimport
 ```
 
-### 5. Start the FastAPI Backend Server
+### 3. Start the FastAPI Backend Server
 ```bash
 uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
-Once running, open your browser:
-- Interactive API Docs (Swagger UI): [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
-- ReDoc: [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)
-- Health Check: [http://127.0.0.1:8000/api/v1/health](http://127.0.0.1:8000/api/v1/health)
-- Data Status: [http://127.0.0.1:8000/api/v1/data-status](http://127.0.0.1:8000/api/v1/data-status)
+Interactive Swagger Documentation: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
-### 6. Run the Test Suite
+### 4. Run Automated Test Suite
 ```bash
 pytest -v
 ```
 
 ---
 
-## 📋 Phase 1 Verification Checklist
+## 📋 Milestone Verification Checklist
 
-- [x] Primary client dataset loaded without mutation (`data/raw/Decathlon_Sports_India.xlsx`).
-- [x] Normalized 3NF relational schema created with primary and foreign key constraints.
-- [x] Automated pre-ingestion validation covering PKs, FKs, numeric ranges, and dates.
-- [x] Purchase History deduplicated into analytical view `v_purchase_history`.
-- [x] Idempotent, safe re-importing supported via `scripts/ingest_data.py`.
-- [x] Audit tracking recorded in `import_logs`.
-- [x] Minimal Phase 1 verification APIs implemented (`/api/v1/health` and `/api/v1/data-status`).
-- [x] 17 automated tests passing covering loader, validator, ORM models, import pipeline, and APIs.
-- [x] Phase 1 complete. Awaiting review and approval before beginning Phase 2.
+- [x] **Phase 0**: Project Initialization & Forensic Data Audit
+- [x] **Phase 1**: Data Engineering, Relational Schema (3NF), Ingestion Pipeline & Integrity Verification (18 tests)
+- [x] **Phase 2**: Core Analytics Engine, Service Architecture & 14 REST Endpoints (34 tests passing)
+- [ ] **Phase 3**: Machine Learning Engineering & Model Pipelines (Awaiting Approval)
