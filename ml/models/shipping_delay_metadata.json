@@ -1,0 +1,111 @@
+{
+  "model_name": "Logistic_Regression",
+  "artifact_file": "shipping_delay_model.joblib",
+  "trained_at": "2026-11-19T19:20:35.140725",
+  "random_state": 42,
+  "dataset": {
+    "source": "SQLite data/database/sports_retail.db",
+    "total_shipping_rows": 750,
+    "eligible_delivered_rows": 501,
+    "excluded_non_delivered_rows": 249,
+    "excluded_breakdown": {
+      "Processing": 92,
+      "Shipped": 92,
+      "Cancelled": 37,
+      "Returned": 28
+    },
+    "train_samples": 400,
+    "test_samples": 101,
+    "split_strategy": "chronological",
+    "train_date_range": [
+      "2026-01-01",
+      "2026-07-16"
+    ],
+    "test_date_range": [
+      "2026-07-16",
+      "2026-08-30"
+    ],
+    "train_target_distribution": {
+      "delayed_1": 257,
+      "on_time_0": 143
+    },
+    "test_target_distribution": {
+      "delayed_1": 62,
+      "on_time_0": 39
+    }
+  },
+  "features": {
+    "categorical": [
+      "shipping_method",
+      "delivery_location",
+      "sport_category",
+      "brand",
+      "customer_profile",
+      "customer_segment"
+    ],
+    "numerical": [
+      "shipping_cost",
+      "order_amount",
+      "quantity",
+      "unit_price",
+      "discount_pct",
+      "planned_lead_time_days",
+      "order_month",
+      "order_day_of_week"
+    ],
+    "target": "is_delayed",
+    "prohibited_features_enforced": [
+      "actual_delivery_date",
+      "actual_delivery_time",
+      "delivery_delay_days",
+      "delay_prediction",
+      "order_status",
+      "future_inventory_requirement",
+      "low_stock_alert",
+      "order_id",
+      "customer_id",
+      "product_id"
+    ]
+  },
+  "evaluation_metrics": {
+    "cross_validation_5fold": {
+      "accuracy_mean": 0.5825,
+      "accuracy_std": 0.0322,
+      "balanced_accuracy_mean": 0.4907,
+      "balanced_accuracy_std": 0.021,
+      "precision_mean": 0.6366,
+      "precision_std": 0.0133,
+      "recall_mean": 0.8134,
+      "recall_std": 0.063,
+      "f1_score_mean": 0.7135,
+      "f1_score_std": 0.0315,
+      "macro_f1_mean": 0.4679,
+      "macro_f1_std": 0.014,
+      "roc_auc_mean": 0.4695,
+      "roc_auc_std": 0.05
+    },
+    "holdout_test": {
+      "accuracy": 0.6238,
+      "balanced_accuracy": 0.5366,
+      "precision": 0.6333,
+      "recall": 0.9194,
+      "specificity": 0.1538,
+      "f1_score": 0.75,
+      "macro_f1": 0.495,
+      "roc_auc": 0.4909,
+      "pr_auc": 0.6084,
+      "confusion_matrix": {
+        "true_negatives": 6,
+        "false_positives": 33,
+        "false_negatives": 5,
+        "true_positives": 57
+      },
+      "operational_cost": {
+        "fn_cost_per_incident": 500.0,
+        "fp_cost_per_incident": 150.0,
+        "total_penalty_inr": 7450.0,
+        "penalty_per_order_inr": 73.76
+      }
+    }
+  }
+}

@@ -1,8 +1,8 @@
 # Project Implementation Roadmap & Development Milestones
 
 **Project:** Decathlon Sports Retail Analytics & Machine Learning Prediction System  
-**Document Version:** 1.3.0  
-**Status:** Phase 3A Complete (ML Feasibility Audit Awaiting Architect Approval)  
+**Document Version:** 1.4.0  
+**Status:** Phase 3B Complete (ML Infrastructure & Shipping Delay Prediction Model Serialized, 44/44 Tests Passing)  
 
 ---
 
@@ -66,15 +66,31 @@ To ensure strict software quality, prevent regressions, and guarantee alignment 
 - [x] Audit Product Return target (28 return orders / 3.73%; framed as experimental risk scorer with cost-sensitive weighting).
 - [x] Document zero-leakage feature sets, train/test validation strategies, and algorithm recommendations.
 - [x] Formulate comprehensive audit report: `docs/ML_FEASIBILITY_AUDIT.md`.
-- **Exit Gate:** Architectural review & approval of ML Feasibility Audit before model implementation. *(Pending Review)*
+- **Exit Gate:** Architectural review & approval of ML Feasibility Audit. *(Approved)*
 
-#### Phase 3B: Model Pipelines & Serialization *(Next Milestone - Pending Approval)*
-- [ ] **Task 3.1: Feature Engineering Infrastructure (`ml/src/data_loader.py`, `features.py`)**
-- [ ] **Task 3.2: Model 1 — Delivery Delay Risk Classifier (LightGBM / Random Forest)**
-- [ ] **Task 3.3: Model 2 — Product Demand Velocity Regressor (Random Forest / Ridge)**
-- [ ] **Task 3.4: Model 3 — Stockout Vulnerability Classifier**
-- [ ] **Task 3.5: Model 4 — Experimental Product Return Propensity Scorer**
-- [ ] **Task 3.6: Model Serialization & Evaluation Artifacts (`ml/models/`, `ml/metrics/`)**
+#### Phase 3B: ML Pipeline Infrastructure & Shipping Delay Prediction *(Completed)*
+- [x] **Task 3.1: ML Package Architecture & Configuration (`ml/config.py`)**
+- [x] **Task 3.2: Data Extraction & Delivery Ground-Truth Filtering (`ml/src/data_loader.py` — 501 delivered records isolated, 249 non-delivered audited)**
+- [x] **Task 3.3: Strict Feature Whitelist & Leakage Prevention Guardrails (`ml/src/features.py`)**
+- [x] **Task 3.4: Chronological Holdout Split (80% train: 400 orders; 20% test: 101 orders)**
+- [x] **Task 3.5: Preprocessing Pipeline (`ml/src/preprocessing.py` — ColumnTransformer with StandardScaler + OneHotEncoder)**
+- [x] **Task 3.6: Multi-Model Benchmarking (`Dummy_Baseline`, `Logistic_Regression`, `Random_Forest`, `Hist_Gradient_Boosting`)**
+- [x] **Task 3.7: Stratified 5-Fold Cross Validation & Holdout Evaluation (`ml/src/evaluation.py`, `ml/src/metrics.py`)**
+- [x] **Task 3.8: Model Selection & Production Wrapper (`ml/src/models/shipping_delay.py` — `ShippingDelayPredictor` with risk tiers: Low/Moderate/High)**
+- [x] **Task 3.9: Model Serialization & Metadata (`ml/models/shipping_delay_model.joblib`, `shipping_delay_metadata.json`)**
+- [x] **Task 3.10: Benchmark & Evaluation Metrics Artifacts (`ml/metrics/model_comparison.json`, `confusion_matrix.json`, `feature_importance.json`)**
+- [x] **Task 3.11: Comprehensive Test Suite (10 new ML tests, 44 total passing tests across project)**
+- [x] **Task 3.12: Technical Report & Documentation (`docs/SHIPPING_DELAY_MODEL_REPORT.md`, `ml/README.md`)**
+- **Exit Gate:** Review and approval by Project Architect before proceeding to Phase 3C. *(Pending Review)*
+
+---
+
+#### Phase 3C: Product Demand Velocity & Inventory Risk Modeling *(Next Milestone - Pending Approval)*
+- [ ] **Task 3.13: SKU Cross-Sectional Demand Feature Engineering (`ml/src/demand_features.py`)**
+- [ ] **Task 3.14: SKU Demand Velocity Regressor (Random Forest / Ridge / Gradient Boosting)**
+- [ ] **Task 3.15: Stockout Vulnerability Risk Classifier**
+- [ ] **Task 3.16: Model Serialization & Evaluation Metrics Artifacts**
+- [ ] **Task 3.17: Documentation & Unit Tests**
 
 ---
 
