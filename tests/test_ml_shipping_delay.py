@@ -239,3 +239,47 @@ def test_metadata_and_metrics_artifacts():
     with open(cm_path, "r") as f:
         cm = json.load(f)
     assert cm["true_negatives"] + cm["false_positives"] + cm["false_negatives"] + cm["true_positives"] == 101
+
+
+def test_predictor_custom_decision_threshold():
+    """Verify that customizable decision thresholds dynamically adjust alert volume."""
+    model_path = MODELS_DIR / "shipping_delay_model.joblib"
+    predictor = ShippingDelayPredictor.load(model_path)
+
+    raw_df = load_shipping_data()
+    delivered_df, _ = filter_eligible_delivered_orders(raw_df)
+    enriched = engineer_order_features(delivered_df)
+    _, test_df = chronological_train_test_split(enriched, test_size=0.20)
+    X_test = test_df[CATEGORICAL_FEATURES + NUMERICAL_FEATURES].copy()
+
+    preds_50 = predictor.predict(X_test, decision_threshold=0.50)
+    preds_65 = predictor.predict(X_test, decision_threshold=0.65)
+    preds_80 = predictor.predict(X_test, decision_threshold=0.80)
+
+    # Higher threshold must produce fewer or equal delay alerts
+    assert preds_50.sum() >= preds_65.sum() >= preds_80.sum()
+    assert preds_50.sum() == 90
+    assert preds_65.sum() == 61
+
+    risk_results_65 = predictor.predict_risk(X_test, decision_threshold=0.65)
+    assert sum(r["is_delayed"] for r in risk_results_65) == 61
+
+
+def test_validation_audit_artifact_integrity():
+    """Verify that shipping delay validation audit metrics are properly persisted."""
+    audit_json_path = METRICS_DIR / "shipping_delay_validation_audit.json"
+    assert audit_json_path.exists(), f"Validation audit file missing at {audit_json_path}"
+
+    with open(audit_json_path, "r") as f:
+        audit = json.load(f)
+
+    assert "task1_alert_rate_investigation" in audit
+    assert "task2_oof_threshold_sweep" in audit
+    assert "task3_cost_sensitivity" in audit
+    assert "task4_temporal_validation" in audit
+    assert "task5_calibration" in audit
+    assert "task6_holdout_threshold_eval" in audit
+
+    assert audit["task1_alert_rate_investigation"]["intercept"] > 0
+    assert audit["task5_calibration"]["brier_skill_score"] < 0
+

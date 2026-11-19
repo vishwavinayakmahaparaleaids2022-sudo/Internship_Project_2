@@ -81,7 +81,18 @@ To ensure strict software quality, prevent regressions, and guarantee alignment 
 - [x] **Task 3.10: Benchmark & Evaluation Metrics Artifacts (`ml/metrics/model_comparison.json`, `confusion_matrix.json`, `feature_importance.json`)**
 - [x] **Task 3.11: Comprehensive Test Suite (10 new ML tests, 44 total passing tests across project)**
 - [x] **Task 3.12: Technical Report & Documentation (`docs/SHIPPING_DELAY_MODEL_REPORT.md`, `ml/README.md`)**
-- **Exit Gate:** Review and approval by Project Architect before proceeding to Phase 3C. *(Pending Review)*
+
+#### Phase 3B.1: Shipping Delay Model Validation & Decision Threshold Audit *(Completed)*
+- [x] **Task 3.12a: Root Cause Analysis of High Alert Rate (Prior bias $\beta_0=+0.4552$, probability compression, lack of margin)**
+- [x] **Task 3.12b: Training-Only Out-of-Fold Threshold Sweep (Evaluated $\tau \in [0.20, 0.80]$ on 400 training samples)**
+- [x] **Task 3.12c: Asymmetric Operational Penalty Cost & Sensitivity Analysis (Scenarios A, B, C; cost minimization paradox)**
+- [x] **Task 3.12d: TimeSeries Expanding-Window Validation (4 chronological folds, verified alert rate persistence ~82%)**
+- [x] **Task 3.12e: Probability Calibration & Reliability Analysis (Brier score 0.2640, negative skill score BSS = -0.1493, uniform 64% empirical rate)**
+- [x] **Task 3.12f: Final Holdout Test Evaluation across Thresholds ($\tau=0.50$ vs $\tau=0.60$ vs $\tau=0.65$)**
+- [x] **Task 3.12g: Operational Governance Verdict (APPROVED FOR EXPERIMENTAL DEMONSTRATION ONLY — NOT RECOMMENDED FOR PRODUCTION USE)**
+- [x] **Task 3.12h: Audit Report & Metrics Persistence (`docs/SHIPPING_DELAY_VALIDATION_AUDIT.md`, `ml/metrics/shipping_delay_validation_audit.json`)**
+- [x] **Task 3.12i: Unit Tests for Dynamic Thresholds (46 total passing tests across project)**
+- **Exit Gate:** Architectural review & approval of Validation Audit before proceeding to Phase 3C. *(Pending Review)*
 
 ---
 

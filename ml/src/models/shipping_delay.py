@@ -22,12 +22,16 @@ class ShippingDelayPredictor:
         self.pipeline = pipeline
         self.metadata = metadata or {}
 
-    def predict(self, X: pd.DataFrame) -> np.ndarray:
+    def predict(self, X: pd.DataFrame, decision_threshold: float = 0.50) -> np.ndarray:
         """
         Generate binary predictions (0 = On-Time, 1 = Delayed).
+        Supports customizable decision thresholds for operational tuning.
         """
         validate_feature_matrix(X)
-        return self.pipeline.predict(X)
+        if decision_threshold == 0.50:
+            return self.pipeline.predict(X)
+        probs = self.predict_proba(X)
+        return (probs[:, 1] >= decision_threshold).astype(int)
 
     def predict_proba(self, X: pd.DataFrame) -> np.ndarray:
         """
@@ -49,6 +53,7 @@ class ShippingDelayPredictor:
         X: pd.DataFrame,
         low_threshold: float = 0.35,
         high_threshold: float = 0.65,
+        decision_threshold: float = 0.50,
     ) -> List[Dict[str, Any]]:
         """
         Calculates operational risk assessment for a batch of orders.
@@ -56,7 +61,7 @@ class ShippingDelayPredictor:
         """
         validate_feature_matrix(X)
         probs = self.predict_proba(X)
-        preds = self.predict(X)
+        preds = self.predict(X, decision_threshold=decision_threshold)
 
         results: List[Dict[str, Any]] = []
         for i in range(len(X)):
