@@ -102,7 +102,7 @@ class DataValidator:
         self._validate_invariants_and_audit(result, df_prod, df_orders, df_ship, df_inv, df_purchase)
 
         # Summary Metrics
-        result.metrics = {
+        result.metrics.update({
             "products_count": len(df_prod),
             "customers_count": len(df_cust),
             "orders_count": len(df_orders),
@@ -111,7 +111,7 @@ class DataValidator:
             "total_gross_sales": float(df_orders["order_amount"].sum()),
             "errors_count": len(result.errors),
             "warnings_count": len(result.warnings),
-        }
+        })
 
         if result.is_valid:
             logger.info("Pre-ingestion validation PASSED with 0 errors.")
@@ -222,11 +222,32 @@ class DataValidator:
         df_orders: pd.DataFrame,
         df_ship: pd.DataFrame,
     ) -> None:
-        # Shipping actual delivery date should not be before expected delivery date minus unreasonable buffer
-        diff_days = (pd.to_datetime(df_ship["actual_delivery_date"]) - pd.to_datetime(df_ship["expected_delivery_date"])).dt.days
-        mismatched_delay = (diff_days != df_ship["delivery_delay_days"])
+        # 1. Fulfillment date chronology (Shipping vs Orders)
+        merged_ship = df_ship.merge(df_orders[["order_id", "order_date"]], on="order_id")
+        order_dates = pd.to_datetime(merged_ship["order_date"])
+        expected_dates = pd.to_datetime(merged_ship["expected_delivery_date"])
+        actual_dates = pd.to_datetime(merged_ship["actual_delivery_date"])
+
+        if (expected_dates < order_dates).any():
+            res.add_error("Found shipping records where expected_delivery_date < order_date.")
+        if (actual_dates < order_dates).any():
+            res.add_error("Found shipping records where actual_delivery_date < order_date.")
+
+        # 2. Shipping delay consistency: actual - expected == delivery_delay_days
+        diff_days = (actual_dates - expected_dates).dt.days
+        mismatched_delay = (diff_days != merged_ship["delivery_delay_days"])
         if mismatched_delay.any():
             res.add_error(f"Found {mismatched_delay.sum()} shipping records where actual_date - expected_date != delivery_delay_days.")
+
+        # 3. Registration date chronology check (Customer vs Order)
+        merged_cust = df_orders.merge(df_cust[["customer_id", "registration_date"]], on="customer_id")
+        reg_after_order = (pd.to_datetime(merged_cust["registration_date"]) > pd.to_datetime(merged_cust["order_date"]))
+        if reg_after_order.any():
+            res.metrics["registration_after_order_count"] = int(reg_after_order.sum())
+            res.add_warning(
+                f"Data audit notice: {reg_after_order.sum()} orders have registration_date after order_date "
+                "(synthetic generation artifact)."
+            )
 
     def _validate_categoricals(
         self,
