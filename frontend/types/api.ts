@@ -95,6 +95,13 @@ export interface ProductDemandItem {
   revenue_contribution_pct: number;
   cumulative_revenue_pct: number;
   abc_classification: string;
+  is_low_stock: boolean;
+  stock_gap: number;
+  required_replenishment_units: number;
+  stockout_vulnerability_index: number;
+  days_of_inventory_supply: number | null;
+  doi_status: string;
+  replenishment_priority: string;
 }
 
 export interface ProductDemandListResponse {
@@ -102,7 +109,112 @@ export interface ProductDemandListResponse {
   returned_count: number;
   offset: number;
   limit: number | null;
+  page?: number | null;
+  page_size?: number | null;
+  total_pages?: number | null;
   items: ProductDemandItem[];
+}
+
+export interface ProductDemandQueryParams {
+  limit?: number;
+  offset?: number;
+  page?: number;
+  pageSize?: number;
+  search?: string;
+  category?: string;
+  brand?: string;
+  demandTier?: string;
+  abcClass?: string;
+  priority?: string;
+  isLowStock?: boolean;
+  reorderRequired?: boolean;
+  sortBy?: string;
+  sortDir?: 'asc' | 'desc';
+}
+
+// ─── ABC Analysis ────────────────────────────────────────
+export interface ABCClassItem {
+  class: string;
+  sku_count: number;
+  sku_percentage: number;
+  total_revenue: number;
+  revenue_percentage: number;
+  total_units_sold: number;
+  target_threshold_description: string;
+}
+
+export interface ABCAnalysisResponse {
+  total_skus: number;
+  total_revenue: number;
+  classes: {
+    A: ABCClassItem;
+    B: ABCClassItem;
+    C: ABCClassItem;
+  };
+}
+
+// ─── Zero Demand ─────────────────────────────────────────
+export interface ZeroDemandResponse {
+  zero_demand_sku_count: number;
+  zero_demand_percentage: number;
+  total_inventory_units_held: number;
+  total_retail_inventory_value_exposure: number;
+  valuation_type: string;
+  category_breakdown: Record<string, number>;
+  brand_breakdown: Record<string, number>;
+}
+
+// ─── ML Demand Model ─────────────────────────────────────
+export interface MLDemandModelEvaluation {
+  governance_status: string;
+  selected_model_metrics: {
+    accuracy: number;
+    balanced_accuracy: number;
+    macro_f1: number;
+    cv_accuracy_std: number;
+    cv_macro_f1_std: number;
+    confusion_matrix: number[][];
+    per_class_metrics: Record<string, { precision: number; recall: number; f1_score: number; support: number }>;
+  };
+  majority_baseline_comparison: {
+    accuracy: number;
+    balanced_accuracy: number;
+    macro_f1: number;
+    cv_accuracy_std: number;
+    cv_macro_f1_std: number;
+    per_class_metrics: Record<string, { precision: number; recall: number; f1_score: number; support: number }>;
+  };
+  candidate_comparison: Array<{
+    model_name: string;
+    cv_accuracy_mean: number;
+    cv_accuracy_std: number;
+    cv_balanced_accuracy: number;
+    cv_macro_f1_mean: number;
+    cv_macro_f1_std: number;
+  }>;
+}
+
+export interface DemandTierPredictionRequest {
+  sport_category: string;
+  brand: string;
+  price: number;
+  discount_pct: number;
+  rating: number;
+}
+
+export interface DemandTierPredictionResponse {
+  status: string;
+  source: string;
+  is_experimental: boolean;
+  warning: string;
+  model_name: string;
+  model_version: string;
+  predicted_tier: string;
+  predicted_tier_id: number;
+  confidence: number;
+  tier_probabilities: Record<string, number>;
+  features_used: Record<string, unknown>;
+  generated_at: string;
 }
 
 // ─── Payment Methods ─────────────────────────────────────

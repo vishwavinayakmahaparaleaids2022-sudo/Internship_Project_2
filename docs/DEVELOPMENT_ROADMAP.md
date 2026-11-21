@@ -1,8 +1,8 @@
 # Project Implementation Roadmap & Development Milestones
 
 **Project:** Decathlon Sports Retail Analytics & Machine Learning Prediction System  
-**Document Version:** 1.9.0  
-**Status:** Phase 4.2 Complete (Sales Analytics Module Implemented & Verified; 99/99 Backend Tests, Next.js Production Build Passing)  
+**Document Version:** 2.0.0  
+**Status:** Phase 4.3.2 Complete (Product Catalog & Demand Tiers Implemented & Verified; 105/105 Backend Tests, Next.js Production Build Passing)  
 
 ---
 
@@ -184,8 +184,28 @@ To ensure strict software quality, prevent regressions, and guarantee alignment 
 - [x] **Task 4.10v: Technical QA Report (`docs/PHASE_4_2_3_SALES_ANALYTICS_QA_REPORT.md` and screenshot artifacts)**
 - **Exit Gate:** Visual, functional, and responsive QA verified and passed. *(Pending Architect Sign-off)*
 
-#### Phase 4.3: Product Catalog & Demand Tiers Dashboard *(Planned)*
-- [ ] **Task 4.11: Product Catalog & Demand Tiers Dashboard**
+#### Phase 4.3: Product Catalog & Demand Tiers Dashboard
+
+##### Phase 4.3.1: Product Catalog Feasibility Audit & Architectural Plan *(Completed)*
+- [x] **Task 4.11a: Architectural Feasibility Audit & Component Design (`docs/PHASE_4_3_1_PRODUCT_CATALOG_AUDIT_REPORT.md`)**
+- **Exit Gate:** Architectural review & approval from Project Architect. *(Approved)*
+
+##### Phase 4.3.2: Product Catalog & Demand Tiers Implementation *(Completed)*
+- [x] **Task 4.11b: Backend Query & SCM Engine (`GET /api/v1/demand/products` with SCM metrics, search, composable filters, 8-way sorting, dual pagination)**
+- [x] **Task 4.11c: Automated Backend Unit Tests (`tests/test_demand_products_api.py` — 105/105 backend tests passing)**
+- [x] **Task 4.11d: Product Overview KPI Ribbon (`ProductKpiCards.tsx` — 6 KPIs: SKUs, Stock, Revenue, Low-Stock, Reorder Gap, Dead Stock Exposure)**
+- [x] **Task 4.11e: ABC Pareto Stratification Donut & Breakdown Cards (`ABCParetoAnalysis.tsx`)**
+- [x] **Task 4.11f: Deterministic SCM Replenishment Priority Matrix (`InventoryPriorityDistribution.tsx`)**
+- [x] **Task 4.11g: Observed Demand Tier Velocity & Capital Lockup Analysis (`DemandTierAnalytics.tsx`)**
+- [x] **Task 4.11h: ML Governance Panel & Interactive Scenario Simulator (`MLDemandGovernanceCard.tsx`)**
+- [x] **Task 4.11i: Master Product Catalog Data Table (`ProductCatalogTable.tsx` with search, 6 filters, 8 sorts, server pagination, badges)**
+- [x] **Task 4.11j: Detailed SKU Inspection Modal (`ProductDetailModal.tsx`)**
+- [x] **Task 4.11k: Assembled Product Catalog Page (`frontend/app/products/page.tsx`)**
+- [x] **Task 4.11l: Technical Documentation (`docs/PHASE_4_3_2_PRODUCT_CATALOG_IMPLEMENTATION_REPORT.md` and screenshot artifacts)**
+- **Exit Gate:** 105/105 backend tests passing, TypeScript 0 errors, Next.js build passing. *(Pending Architect Sign-off)*
+
+##### Phase 4.3.3: Product Catalog Visual & Functional QA *(Planned)*
+- [ ] **Task 4.11m: Product Catalog Visual & Functional QA Inspection**
 #### Phase 4.4: Customer Segmentation Dashboard *(Planned)*
 - [ ] **Task 4.12: Customer Segmentation Dashboard**
 #### Phase 4.5: Inventory Management & SCM Dashboard *(Planned)*

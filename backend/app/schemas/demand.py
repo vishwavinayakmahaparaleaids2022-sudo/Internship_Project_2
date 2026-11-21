@@ -48,6 +48,14 @@ class ProductDemandItemSchema(BaseModel):
     revenue_contribution_pct: float
     cumulative_revenue_pct: float
     abc_classification: str
+    # SCM deterministic inventory fields
+    is_low_stock: bool = False
+    stock_gap: int = 0
+    required_replenishment_units: int = 0
+    stockout_vulnerability_index: float = 0.0
+    days_of_inventory_supply: Optional[float] = None
+    doi_status: str = "ZERO_OBSERVED_DEMAND"
+    replenishment_priority: str = "HEALTHY"
 
 
 class ProductDemandListResponse(BaseModel):
@@ -55,6 +63,9 @@ class ProductDemandListResponse(BaseModel):
     returned_count: int
     offset: int
     limit: Optional[int]
+    page: Optional[int] = None
+    page_size: Optional[int] = None
+    total_pages: Optional[int] = None
     items: List[ProductDemandItemSchema]
 
 

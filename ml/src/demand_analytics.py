@@ -174,6 +174,56 @@ def calculate_product_demand_dataframe(source: Any = None) -> pd.DataFrame:
 
     df["abc_classification"] = [assign_abc(i) for i in range(len(df))]
 
+    # SCM Deterministic Inventory Rules & Prioritization
+    df["is_low_stock"] = df["current_stock"] < df["reorder_level"]
+    df["stock_gap"] = np.maximum(0, df["reorder_level"] - df["current_stock"])
+    df["required_replenishment_units"] = np.maximum(0, (2 * df["reorder_level"]) - df["current_stock"])
+
+    def compute_svi(row):
+        c_stock = row["current_stock"]
+        r_level = row["reorder_level"]
+        if r_level <= 0:
+            return 1.0 if c_stock <= 0 else 0.0
+        if c_stock <= 0:
+            return 1.0
+        if c_stock < r_level:
+            return round(float(1.0 - (0.5 * (c_stock / r_level))), 4)
+        else:
+            buffer_ratio = (c_stock - r_level) / r_level
+            return round(float(0.5 * max(0.0, 1.0 - buffer_ratio)), 4)
+
+    df["stockout_vulnerability_index"] = df.apply(compute_svi, axis=1)
+
+    df["days_of_inventory_supply"] = np.where(
+        df["units_per_day"] > 0,
+        (df["current_stock"] / df["units_per_day"]).round(1),
+        None,
+    )
+    df["doi_status"] = np.where(
+        df["units_per_day"] > 0,
+        "VALID",
+        "ZERO_OBSERVED_DEMAND",
+    )
+
+    def compute_priority(row):
+        c_stock = row["current_stock"]
+        r_level = row["reorder_level"]
+        daily_d = row["units_per_day"]
+        doi = row["days_of_inventory_supply"]
+        if c_stock <= 0:
+            return "CRITICAL_EXPEDITE"
+        if c_stock < (r_level / 2.0) and daily_d > 0:
+            return "CRITICAL_EXPEDITE"
+        if c_stock < r_level:
+            return "REORDER_STANDARD"
+        if daily_d <= 0:
+            return "ZERO_DEMAND_REVIEW"
+        if doi is not None and doi > 180.0 and c_stock >= (2 * r_level):
+            return "OVERSTOCKED"
+        return "HEALTHY"
+
+    df["replenishment_priority"] = df.apply(compute_priority, axis=1)
+
     return df
 
 
@@ -181,44 +231,104 @@ def get_product_demand_list(
     source: Any = None,
     limit: Optional[int] = None,
     offset: int = 0,
+    page: Optional[int] = None,
+    page_size: Optional[int] = None,
+    search: Optional[str] = None,
     category: Optional[str] = None,
     brand: Optional[str] = None,
     abc_class: Optional[str] = None,
     demand_tier: Optional[str] = None,
+    priority: Optional[str] = None,
+    is_low_stock: Optional[bool] = None,
+    reorder_required: Optional[bool] = None,
+    sort_by: Optional[str] = "revenue",
+    sort_dir: Optional[str] = "desc",
 ) -> Dict[str, Any]:
     """
     Returns filtered and paginated product-level demand list with total count.
+    Supports composable filters, server-side search, safe whitelisted sorting, and dual pagination modes.
     """
     df = calculate_product_demand_dataframe(source)
 
-    if category:
-        df = df[df["sport_category"].str.lower() == category.lower()]
-    if brand:
-        df = df[df["brand"].str.lower() == brand.lower()]
-    if abc_class:
-        df = df[df["abc_classification"].str.upper() == abc_class.upper()]
-    if demand_tier:
-        df = df[df["demand_tier"].str.lower() == demand_tier.lower()]
+    if search and search.strip():
+        term = search.strip()
+        df = df[
+            df["product_name"].str.contains(term, case=False, na=False)
+            | (df["product_id"].astype(str) == term)
+        ]
+    if category and category.strip():
+        df = df[df["sport_category"].str.lower() == category.strip().lower()]
+    if brand and brand.strip():
+        df = df[df["brand"].str.lower() == brand.strip().lower()]
+    if abc_class and abc_class.strip():
+        df = df[df["abc_classification"].str.upper() == abc_class.strip().upper()]
+    if demand_tier and demand_tier.strip():
+        df = df[df["demand_tier"].str.lower() == demand_tier.strip().lower()]
+    if priority and priority.strip():
+        df = df[df["replenishment_priority"].str.upper() == priority.strip().upper()]
+    if is_low_stock is not None:
+        df = df[df["is_low_stock"] == is_low_stock]
+    if reorder_required is not None:
+        df = df[(df["required_replenishment_units"] > 0) == reorder_required]
+
+    # Safe whitelisted sorting
+    SORT_MAP = {
+        "revenue": ["total_gross_revenue", "total_units_sold", "product_id"],
+        "units": ["total_units_sold", "total_gross_revenue", "product_id"],
+        "orders": ["total_orders", "total_gross_revenue", "product_id"],
+        "stock": ["current_stock", "product_id"],
+        "price": ["price", "product_id"],
+        "rating": ["rating", "product_id"],
+        "svi": ["stockout_vulnerability_index", "product_id"],
+        "replenishment": ["required_replenishment_units", "product_id"],
+    }
+    sort_key = str(sort_by).lower() if sort_by else "revenue"
+    sort_cols = SORT_MAP.get(sort_key, SORT_MAP["revenue"])
+    is_ascending = (str(sort_dir).lower() == "asc")
+    df = df.sort_values(by=sort_cols, ascending=[is_ascending] * len(sort_cols)).reset_index(drop=True)
 
     total_filtered = len(df)
 
-    if offset > 0:
-        df = df.iloc[offset:]
-    if limit is not None and limit > 0:
-        df = df.iloc[:limit]
+    # Determine pagination offsets
+    if page is not None and page > 0:
+        psize = page_size if (page_size is not None and page_size > 0) else (limit if (limit is not None and limit > 0) else 20)
+        eff_limit = psize
+        eff_offset = (page - 1) * psize
+        curr_page = page
+        curr_page_size = psize
+    else:
+        eff_limit = limit if (limit is not None and limit > 0) else None
+        eff_offset = offset if offset >= 0 else 0
+        curr_page_size = eff_limit if eff_limit is not None else (total_filtered if total_filtered > 0 else 1)
+        curr_page = (eff_offset // curr_page_size) + 1 if curr_page_size > 0 else 1
+
+    total_pages = int(np.ceil(total_filtered / curr_page_size)) if (curr_page_size and curr_page_size > 0) else 1
+    if total_pages == 0:
+        total_pages = 1
+
+    if eff_offset > 0:
+        df = df.iloc[eff_offset:]
+    if eff_limit is not None and eff_limit > 0:
+        df = df.iloc[:eff_limit]
 
     records = df.where(pd.notnull(df), None).to_dict(orient="records")
-    # Explicitly ensure date NaN/null become None
+    # Explicitly ensure date and float NaN/null become None
     for r in records:
         if pd.isna(r.get("first_observed_order_date")):
             r["first_observed_order_date"] = None
         if pd.isna(r.get("last_observed_order_date")):
             r["last_observed_order_date"] = None
+        if pd.isna(r.get("days_of_inventory_supply")):
+            r["days_of_inventory_supply"] = None
+
     return {
         "total_count": total_filtered,
         "returned_count": len(records),
-        "offset": offset,
-        "limit": limit,
+        "offset": eff_offset,
+        "limit": eff_limit,
+        "page": curr_page,
+        "page_size": curr_page_size,
+        "total_pages": total_pages,
         "items": records,
     }
 

@@ -41,23 +41,40 @@ def get_demand_kpi_overview(db: Session = Depends(get_db)) -> DemandOverviewResp
 def get_demand_products(
     limit: Optional[int] = Query(50, ge=1, le=750, description="Max records to return"),
     offset: int = Query(0, ge=0, description="Offset for pagination"),
+    page: Optional[int] = Query(None, ge=1, description="Page number (1-based)"),
+    page_size: Optional[int] = Query(None, ge=1, le=750, description="Page size"),
+    search: Optional[str] = Query(None, description="Search by product name or SKU ID"),
     category: Optional[str] = Query(None, description="Filter by sport category"),
     brand: Optional[str] = Query(None, description="Filter by brand"),
-    abc_class: Optional[str] = Query(None, description="Filter by ABC class (A, B, C)"),
     demand_tier: Optional[str] = Query(None, description="Filter by demand tier (Zero, Low, Moderate, High)"),
+    abc_class: Optional[str] = Query(None, description="Filter by ABC class (A, B, C)"),
+    priority: Optional[str] = Query(None, description="Filter by SCM priority (CRITICAL_EXPEDITE, REORDER_STANDARD, HEALTHY, OVERSTOCKED, ZERO_DEMAND_REVIEW)"),
+    is_low_stock: Optional[bool] = Query(None, description="Filter by low-stock alert boolean"),
+    reorder_required: Optional[bool] = Query(None, description="Filter by reorder requirement boolean"),
+    sort_by: Optional[str] = Query("revenue", description="Field to sort by: revenue, units, orders, stock, price, rating, svi, replenishment"),
+    sort_dir: Optional[str] = Query("desc", description="Sort direction: asc or desc"),
     db: Session = Depends(get_db),
 ) -> ProductDemandListResponse:
     """
-    Returns paginated product-level demand list with sales velocity and ABC classifications.
+    Returns paginated product-level demand list with sales velocity, Pareto ABC classification,
+    and deterministic SCM replenishment priority. Supports composable filtering, search, sorting, and pagination.
     """
     return get_product_demand_list(
         source=db,
         limit=limit,
         offset=offset,
+        page=page,
+        page_size=page_size,
+        search=search,
         category=category,
         brand=brand,
         abc_class=abc_class,
         demand_tier=demand_tier,
+        priority=priority,
+        is_low_stock=is_low_stock,
+        reorder_required=reorder_required,
+        sort_by=sort_by,
+        sort_dir=sort_dir,
     )
 
 
