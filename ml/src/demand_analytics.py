@@ -1,0 +1,432 @@
+"""
+Layer 1: Deterministic Demand Analytics Engine.
+Computes demand velocity, product aggregations, category/brand benchmarks,
+ABC Pareto classification, and zero-demand analysis from validated database records.
+"""
+import sqlite3
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Union
+import numpy as np
+import pandas as pd
+from sqlalchemy.orm import Session
+
+from ml.config import DB_PATH
+
+
+def _get_connection(source: Any = None):
+    """
+    Helper to obtain a usable database connection from sqlite3 path, connection, or SQLAlchemy Session.
+    """
+    if source is None:
+        return sqlite3.connect(str(DB_PATH)), True
+    elif isinstance(source, (str, Path)):
+        return sqlite3.connect(str(source)), True
+    elif isinstance(source, sqlite3.Connection):
+        return source, False
+    elif isinstance(source, Session):
+        # SQLAlchemy Session
+        return source.connection(), False
+    elif hasattr(source, "cursor"):
+        return source, False
+    else:
+        return sqlite3.connect(str(DB_PATH)), True
+
+
+def get_observation_window(source: Any = None) -> Dict[str, Any]:
+    """
+    Calculates the exact historical sales observation window from the database.
+    Denominator for all velocity calculations: total active sales days (inclusive).
+    """
+    conn, should_close = _get_connection(source)
+    query = """
+        SELECT 
+            MIN(order_date) AS min_order_date,
+            MAX(order_date) AS max_order_date,
+            COUNT(order_id) AS total_orders,
+            COALESCE(SUM(quantity), 0) AS total_units_sold,
+            COALESCE(SUM(order_amount), 0.0) AS total_gross_revenue
+        FROM orders
+    """
+    try:
+        df = pd.read_sql_query(query, conn)
+    finally:
+        if should_close:
+            conn.close()
+
+    min_date_str = str(df["min_order_date"].iloc[0])
+    max_date_str = str(df["max_order_date"].iloc[0])
+
+    min_dt = pd.to_datetime(min_date_str)
+    max_dt = pd.to_datetime(max_date_str)
+    total_days = int((max_dt - min_dt).days) + 1  # Inclusive calendar days
+    total_months = round(total_days / 30.4375, 4)  # Standard average days per month
+
+    return {
+        "start_date": min_date_str,
+        "end_date": max_date_str,
+        "total_days": total_days,
+        "total_months": total_months,
+        "total_orders": int(df["total_orders"].iloc[0]),
+        "total_units_sold": int(df["total_units_sold"].iloc[0]),
+        "total_gross_revenue": round(float(df["total_gross_revenue"].iloc[0]), 2),
+    }
+
+
+def calculate_product_demand_dataframe(source: Any = None) -> pd.DataFrame:
+    """
+    Extracts all 750 catalog products and computes deterministic demand metrics,
+    velocity rates, Pareto ABC classes, and demand tiers.
+    """
+    window = get_observation_window(source)
+    total_days = window["total_days"]
+    total_catalog_revenue = window["total_gross_revenue"]
+
+    conn, should_close = _get_connection(source)
+    query = """
+        SELECT 
+            p.product_id,
+            p.product_name,
+            p.sport_category,
+            p.brand,
+            p.price,
+            p.discount_pct,
+            p.rating,
+            p.stock AS catalog_stock,
+            p.reorder_level,
+            i.current_stock,
+            COUNT(o.order_id) AS total_orders,
+            COALESCE(SUM(o.quantity), 0) AS total_units_sold,
+            COALESCE(SUM(o.order_amount), 0.0) AS total_gross_revenue,
+            MIN(o.order_date) AS first_observed_order_date,
+            MAX(o.order_date) AS last_observed_order_date
+        FROM products p
+        LEFT JOIN inventory i ON p.product_id = i.product_id
+        LEFT JOIN orders o ON p.product_id = o.product_id
+        GROUP BY p.product_id
+    """
+    try:
+        df = pd.read_sql_query(query, conn)
+    finally:
+        if should_close:
+            conn.close()
+
+    # Derived demand metrics
+    df["total_orders"] = df["total_orders"].astype(int)
+    df["total_units_sold"] = df["total_units_sold"].astype(int)
+    df["total_gross_revenue"] = df["total_gross_revenue"].round(2)
+
+    # Average selling price (revenue / units sold, fallback to catalog price)
+    df["average_selling_price"] = np.where(
+        df["total_units_sold"] > 0,
+        (df["total_gross_revenue"] / df["total_units_sold"]).round(2),
+        df["price"],
+    )
+
+    # Demand velocity (units and orders per day and per month)
+    # Month standard denominator = 30.4375 days
+    df["units_per_day"] = (df["total_units_sold"] / total_days).round(6)
+    df["units_per_month"] = (df["units_per_day"] * 30.4375).round(4)
+    df["orders_per_day"] = (df["total_orders"] / total_days).round(6)
+    df["orders_per_month"] = (df["orders_per_day"] * 30.4375).round(4)
+
+    # Zero-demand boolean flag
+    df["is_zero_demand"] = df["total_orders"] == 0
+
+    # Demand Tier (Approved 4-tier cross-sectional categorization)
+    def assign_demand_tier(order_cnt: int) -> str:
+        if order_cnt == 0:
+            return "Zero"
+        elif order_cnt == 1:
+            return "Low"
+        elif order_cnt == 2:
+            return "Moderate"
+        else:
+            return "High"
+
+    df["demand_tier"] = df["total_orders"].apply(assign_demand_tier)
+
+    # Sort descending by gross revenue for Pareto ABC analysis
+    df = df.sort_values(by=["total_gross_revenue", "total_units_sold", "product_id"], ascending=[False, False, True]).reset_index(drop=True)
+
+    # Revenue contribution percentages
+    if total_catalog_revenue > 0:
+        df["revenue_contribution_pct"] = (df["total_gross_revenue"] / total_catalog_revenue * 100).round(4)
+    else:
+        df["revenue_contribution_pct"] = 0.0
+
+    df["cumulative_revenue_pct"] = df["revenue_contribution_pct"].cumsum().round(4)
+
+    # ABC Classification (Pareto: A <= 80%, B <= 95%, C > 95% + Zero revenue)
+    # The marginal product that causes cumulative revenue to cross 80% is assigned to A.
+    prev_cum = df["cumulative_revenue_pct"].shift(1, fill_value=0.0)
+    
+    def assign_abc(row_idx: int) -> str:
+        rev = df.loc[row_idx, "total_gross_revenue"]
+        if rev <= 0:
+            return "C"
+        prev_pct = prev_cum.iloc[row_idx]
+        if prev_pct < 80.0:
+            return "A"
+        elif prev_pct < 95.0:
+            return "B"
+        else:
+            return "C"
+
+    df["abc_classification"] = [assign_abc(i) for i in range(len(df))]
+
+    return df
+
+
+def get_product_demand_list(
+    source: Any = None,
+    limit: Optional[int] = None,
+    offset: int = 0,
+    category: Optional[str] = None,
+    brand: Optional[str] = None,
+    abc_class: Optional[str] = None,
+    demand_tier: Optional[str] = None,
+) -> Dict[str, Any]:
+    """
+    Returns filtered and paginated product-level demand list with total count.
+    """
+    df = calculate_product_demand_dataframe(source)
+
+    if category:
+        df = df[df["sport_category"].str.lower() == category.lower()]
+    if brand:
+        df = df[df["brand"].str.lower() == brand.lower()]
+    if abc_class:
+        df = df[df["abc_classification"].str.upper() == abc_class.upper()]
+    if demand_tier:
+        df = df[df["demand_tier"].str.lower() == demand_tier.lower()]
+
+    total_filtered = len(df)
+
+    if offset > 0:
+        df = df.iloc[offset:]
+    if limit is not None and limit > 0:
+        df = df.iloc[:limit]
+
+    records = df.where(pd.notnull(df), None).to_dict(orient="records")
+    # Explicitly ensure date NaN/null become None
+    for r in records:
+        if pd.isna(r.get("first_observed_order_date")):
+            r["first_observed_order_date"] = None
+        if pd.isna(r.get("last_observed_order_date")):
+            r["last_observed_order_date"] = None
+    return {
+        "total_count": total_filtered,
+        "returned_count": len(records),
+        "offset": offset,
+        "limit": limit,
+        "items": records,
+    }
+
+
+def calculate_category_demand_analytics(source: Any = None) -> List[Dict[str, Any]]:
+    """
+    Calculates aggregated demand velocity and revenue contribution across 15 sport categories.
+    """
+    df_prod = calculate_product_demand_dataframe(source)
+    window = get_observation_window(source)
+    total_days = window["total_days"]
+    total_catalog_revenue = window["total_gross_revenue"]
+
+    cat_grp = df_prod.groupby("sport_category")
+
+    records = []
+    for cat_name, grp in cat_grp:
+        sku_count = len(grp)
+        zero_skus = int(grp["is_zero_demand"].sum())
+        total_orders = int(grp["total_orders"].sum())
+        total_units = int(grp["total_units_sold"].sum())
+        total_rev = round(float(grp["total_gross_revenue"].sum()), 2)
+        avg_price = round(float(grp["price"].mean()), 2)
+        rev_contrib = round(float(total_rev / total_catalog_revenue * 100), 2) if total_catalog_revenue > 0 else 0.0
+
+        units_day = round(total_units / total_days, 4)
+        units_month = round(units_day * 30.4375, 2)
+        orders_day = round(total_orders / total_days, 4)
+        orders_month = round(orders_day * 30.4375, 2)
+
+        records.append({
+            "sport_category": cat_name,
+            "sku_count": sku_count,
+            "zero_demand_sku_count": zero_skus,
+            "zero_demand_pct": round(zero_skus / sku_count * 100, 2),
+            "total_orders": total_orders,
+            "total_units_sold": total_units,
+            "total_gross_revenue": total_rev,
+            "average_catalog_price": avg_price,
+            "revenue_contribution_pct": rev_contrib,
+            "demand_velocity": {
+                "units_per_day": units_day,
+                "units_per_month": units_month,
+                "orders_per_day": orders_day,
+                "orders_per_month": orders_month,
+            },
+        })
+
+    # Sort descending by gross revenue
+    records.sort(key=lambda r: r["total_gross_revenue"], reverse=True)
+    return records
+
+
+def calculate_brand_demand_analytics(source: Any = None) -> List[Dict[str, Any]]:
+    """
+    Calculates aggregated demand velocity and revenue contribution across all 10 brands.
+    """
+    df_prod = calculate_product_demand_dataframe(source)
+    window = get_observation_window(source)
+    total_days = window["total_days"]
+    total_catalog_revenue = window["total_gross_revenue"]
+
+    brand_grp = df_prod.groupby("brand")
+
+    records = []
+    for brand_name, grp in brand_grp:
+        sku_count = len(grp)
+        zero_skus = int(grp["is_zero_demand"].sum())
+        total_orders = int(grp["total_orders"].sum())
+        total_units = int(grp["total_units_sold"].sum())
+        total_rev = round(float(grp["total_gross_revenue"].sum()), 2)
+        avg_price = round(float(grp["price"].mean()), 2)
+        rev_contrib = round(float(total_rev / total_catalog_revenue * 100), 2) if total_catalog_revenue > 0 else 0.0
+
+        units_day = round(total_units / total_days, 4)
+        units_month = round(units_day * 30.4375, 2)
+        orders_day = round(total_orders / total_days, 4)
+        orders_month = round(orders_day * 30.4375, 2)
+
+        records.append({
+            "brand": brand_name,
+            "sku_count": sku_count,
+            "zero_demand_sku_count": zero_skus,
+            "zero_demand_pct": round(zero_skus / sku_count * 100, 2),
+            "total_orders": total_orders,
+            "total_units_sold": total_units,
+            "total_gross_revenue": total_rev,
+            "average_catalog_price": avg_price,
+            "revenue_contribution_pct": rev_contrib,
+            "demand_velocity": {
+                "units_per_day": units_day,
+                "units_per_month": units_month,
+                "orders_per_day": orders_day,
+                "orders_per_month": orders_month,
+            },
+        })
+
+    records.sort(key=lambda r: r["total_gross_revenue"], reverse=True)
+    return records
+
+
+def calculate_abc_analysis_summary(source: Any = None) -> Dict[str, Any]:
+    """
+    Generates summary metrics for ABC Pareto revenue classification.
+    """
+    df_prod = calculate_product_demand_dataframe(source)
+    total_skus = len(df_prod)
+    total_revenue = float(df_prod["total_gross_revenue"].sum())
+
+    classes = ["A", "B", "C"]
+    summary_by_class = {}
+
+    for c in classes:
+        sub = df_prod[df_prod["abc_classification"] == c]
+        cnt = len(sub)
+        rev = round(float(sub["total_gross_revenue"].sum()), 2)
+        rev_pct = round(rev / total_revenue * 100, 2) if total_revenue > 0 else 0.0
+        sku_pct = round(cnt / total_skus * 100, 2)
+        units = int(sub["total_units_sold"].sum())
+
+        summary_by_class[c] = {
+            "class": c,
+            "sku_count": cnt,
+            "sku_percentage": sku_pct,
+            "total_revenue": rev,
+            "revenue_percentage": rev_pct,
+            "total_units_sold": units,
+            "target_threshold_description": (
+                "Top revenue drivers up to ~80% cumulative revenue" if c == "A"
+                else "Intermediate contributors to next ~15% cumulative revenue" if c == "B"
+                else "Long-tail & zero-revenue products (remaining ~5% of revenue)"
+            ),
+        }
+
+    return {
+        "total_skus": total_skus,
+        "total_revenue": round(total_revenue, 2),
+        "classes": summary_by_class,
+    }
+
+
+def get_zero_demand_summary(source: Any = None) -> Dict[str, Any]:
+    """
+    Identifies zero-demand SKUs, category/brand exposures, and retail inventory value risk.
+    Note: Client dataset provides retail catalog price, not vendor manufacturing cost.
+    Inventory value exposure is reported at retail valuation (current_stock * price).
+    """
+    df_prod = calculate_product_demand_dataframe(source)
+    total_skus = len(df_prod)
+
+    zero_df = df_prod[df_prod["is_zero_demand"]].copy()
+    zero_count = len(zero_df)
+    zero_pct = round(zero_count / total_skus * 100, 2)
+
+    # Inventory exposure
+    zero_stock_units = int(zero_df["current_stock"].sum())
+    zero_retail_value = round(float((zero_df["current_stock"] * zero_df["price"]).sum()), 2)
+
+    # Category breakdown
+    cat_breakdown = zero_df["sport_category"].value_counts().to_dict()
+    # Brand breakdown
+    brand_breakdown = zero_df["brand"].value_counts().to_dict()
+
+    return {
+        "zero_demand_sku_count": zero_count,
+        "zero_demand_percentage": zero_pct,
+        "total_inventory_units_held": zero_stock_units,
+        "total_retail_inventory_value_exposure": zero_retail_value,
+        "valuation_type": "RETAIL_CATALOG_VALUATION (Vendor acquisition cost not provided)",
+        "category_breakdown": cat_breakdown,
+        "brand_breakdown": brand_breakdown,
+    }
+
+
+def get_demand_overview(source: Any = None) -> Dict[str, Any]:
+    """
+    High-level executive KPI overview combining window, demand tiers, velocity, and ABC metrics.
+    """
+    window = get_observation_window(source)
+    df_prod = calculate_product_demand_dataframe(source)
+    abc_summary = calculate_abc_analysis_summary(source)
+    zero_summary = get_zero_demand_summary(source)
+
+    tier_counts = df_prod["demand_tier"].value_counts().to_dict()
+
+    return {
+        "observation_window": window,
+        "total_skus": len(df_prod),
+        "daily_catalog_velocity": {
+            "units_per_day": round(window["total_units_sold"] / window["total_days"], 2),
+            "units_per_month": round(window["total_units_sold"] / window["total_months"], 2),
+            "orders_per_day": round(window["total_orders"] / window["total_days"], 2),
+            "orders_per_month": round(window["total_orders"] / window["total_months"], 2),
+        },
+        "demand_tier_distribution": {
+            "Zero": int(tier_counts.get("Zero", 0)),
+            "Low": int(tier_counts.get("Low", 0)),
+            "Moderate": int(tier_counts.get("Moderate", 0)),
+            "High": int(tier_counts.get("High", 0)),
+        },
+        "abc_class_distribution": {
+            "A_skus": abc_summary["classes"]["A"]["sku_count"],
+            "B_skus": abc_summary["classes"]["B"]["sku_count"],
+            "C_skus": abc_summary["classes"]["C"]["sku_count"],
+        },
+        "zero_demand_metrics": {
+            "sku_count": zero_summary["zero_demand_sku_count"],
+            "sku_percentage": zero_summary["zero_demand_percentage"],
+            "retail_value_exposure": zero_summary["total_retail_inventory_value_exposure"],
+        },
+    }

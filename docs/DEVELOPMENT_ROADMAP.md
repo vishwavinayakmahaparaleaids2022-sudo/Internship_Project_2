@@ -1,8 +1,8 @@
 # Project Implementation Roadmap & Development Milestones
 
 **Project:** Decathlon Sports Retail Analytics & Machine Learning Prediction System  
-**Document Version:** 1.5.0  
-**Status:** Phase 3C.1 Complete (Product Demand & Inventory Risk Feasibility Audit, 54/54 Tests Passing)  
+**Document Version:** 1.6.0  
+**Status:** Phase 3C.2 Complete (Demand Analytics, SCM Inventory Rules & Experimental Classifier, 85/85 Tests Passing)  
 
 ---
 
@@ -109,13 +109,16 @@ To ensure strict software quality, prevent regressions, and guarantee alignment 
 - [x] **Task 3.13g: Practical 3-Layer Architecture Recommendation (Demand Analytics, SCM Rule Engine, Experimental ML)**
 - [x] **Task 3.13h: Technical Documentation & Metrics Artifact (`docs/PRODUCT_DEMAND_INVENTORY_FEASIBILITY_AUDIT.md`, `ml/metrics/demand_inventory_feasibility_audit.json`)**
 - [x] **Task 3.13i: Automated Audit Test Suite (`tests/test_ml_demand_inventory_audit.py` — 8 new tests, 54 total passing)**
-- **Exit Gate:** Architectural review & approval of Feasibility Audit before proceeding to Phase 3C.2. *(Pending Review)*
+- **Exit Gate:** Architectural review & approval of Feasibility Audit. *(Approved)*
 
-##### Phase 3C.2: Demand Velocity & SCM Inventory Risk Engine Implementation *(Next Milestone - Pending Approval)*
-- [ ] **Task 3.14: SCM Inventory Risk Engine (`ml/src/inventory_rules.py` — DOI, Stockout Vulnerability, Priority Matrix)**
-- [ ] **Task 3.15: Deterministic Demand Velocity Service (`ml/src/demand_analytics.py` — Velocity, ABC Pareto)**
-- [ ] **Task 3.16: Experimental SKU Demand Tier Classifier (`ml/src/models/demand_classifier.py`)**
-- [ ] **Task 3.17: Comprehensive Integration Tests & Verification**
+##### Phase 3C.2: Demand Velocity & SCM Inventory Risk Engine Implementation *(Completed)*
+- [x] **Task 3.14: SCM Inventory Risk Engine (`ml/src/inventory_rules.py` — DOI, Stockout Vulnerability Index, Priority Matrix, 7,635 replenishment units)**
+- [x] **Task 3.15: Deterministic Demand Velocity Service (`ml/src/demand_analytics.py` — Velocity, 80/15/5 ABC Pareto, 265 Zero-Demand SKUs)**
+- [x] **Task 3.16: Experimental SKU Demand Tier Classifier (`ml/src/models/demand_classifier.py`, `ml/training/train_demand_classifier.py` — Random Forest multi-class pipeline, 5-Fold Stratified CV, Anti-leakage guardrails)**
+- [x] **Task 3.17: REST API Integration (12 endpoints across `/demand`, `/inventory`, `/ml/demand-model`)**
+- [x] **Task 3.18: Comprehensive Integration Tests & Verification (31 new tests, 85/85 total tests passing)**
+- [x] **Task 3.19: Documentation (`docs/PHASE_3C_2_DEMAND_INVENTORY_IMPLEMENTATION.md`)**
+- **Exit Gate:** Architectural review & approval of Demand & Inventory Implementation before proceeding to Phase 4. *(Pending Review)*
 
 ---
 

@@ -9,6 +9,12 @@ MODELS_DIR = ML_ROOT / "models"
 METRICS_DIR = ML_ROOT / "metrics"
 REPORTS_DIR = ML_ROOT / "reports"
 
+# Model and Metadata Artifact Paths
+DEMAND_CLASSIFIER_MODEL_PATH = MODELS_DIR / "demand_classifier.joblib"
+DEMAND_CLASSIFIER_METADATA_PATH = MODELS_DIR / "demand_classifier_metadata.json"
+SHIPPING_DELAY_MODEL_PATH = MODELS_DIR / "shipping_delay_model.joblib"
+SHIPPING_DELAY_METADATA_PATH = MODELS_DIR / "shipping_delay_metadata.json"
+
 # Ensure runtime directories exist
 MODELS_DIR.mkdir(parents=True, exist_ok=True)
 METRICS_DIR.mkdir(parents=True, exist_ok=True)
@@ -54,4 +60,42 @@ PROHIBITED_FEATURES = [
     "order_id",
     "customer_id",
     "product_id",
+]
+
+# Feature Whitelist for Experimental Demand Tier Classifier (Product Attributes Only)
+DEMAND_CLASSIFIER_CATEGORICAL_FEATURES = [
+    "sport_category",
+    "brand",
+]
+
+DEMAND_CLASSIFIER_NUMERICAL_FEATURES = [
+    "price",
+    "discount_pct",
+    "rating",
+]
+
+DEMAND_TIER_LABELS = {
+    0: "Zero",
+    1: "Low",
+    2: "Moderate",
+    3: "High",
+}
+
+DEMAND_TIER_NAMES = ["Zero", "Low", "Moderate", "High"]
+
+# Prohibited Leaking Features for Demand Classifier (Target Components & Arbitrary IDs)
+DEMAND_PROHIBITED_FEATURES = [
+    "total_orders",
+    "total_units_sold",
+    "total_revenue",
+    "total_gross_revenue",
+    "order_count",
+    "units_sold",
+    "demand_velocity",
+    "product_id",
+    "product_name",
+    "target_tier",
+    "demand_tier",
+    "future_inventory_requirement",
+    "low_stock_alert",
 ]
