@@ -55,7 +55,7 @@ export async function fetchShippingOverview(): Promise<ShippingOverview> {
 }
 
 export async function fetchReturnsAnalytics(): Promise<ReturnsAnalytics> {
-  const { data } = await apiClient.get<ReturnsAnalytics>(`${API_V1}/analytics/returns/metrics`);
+  const { data } = await apiClient.get<ReturnsAnalytics>(`${API_V1}/analytics/returns`);
   return data;
 }
 

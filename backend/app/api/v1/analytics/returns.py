@@ -8,6 +8,7 @@ router = APIRouter(prefix="/analytics", tags=["Analytics - Returns"])
 
 
 @router.get("/returns", response_model=ReturnsAnalyticsResponse)
+@router.get("/returns/metrics", response_model=ReturnsAnalyticsResponse)
 def get_returns_summary(db: Session = Depends(get_db)) -> ReturnsAnalyticsResponse:
     """
     Returns return volume, gross returned value, and category return rates.

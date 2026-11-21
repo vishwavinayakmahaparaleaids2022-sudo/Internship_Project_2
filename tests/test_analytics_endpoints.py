@@ -347,6 +347,11 @@ def test_analytics_returns_metrics(api_client: TestClient, test_db_session: Sess
     assert response.status_code == 200
     data = response.json()
 
+    # Also test the /returns/metrics alias endpoint
+    metrics_response = api_client.get("/api/v1/analytics/returns/metrics")
+    assert metrics_response.status_code == 200
+    assert metrics_response.json() == data
+
     assert data["returned_orders_count"] == 28
     assert data["return_percentage"] == 3.73
     assert data["gross_sales_returned"] == 630493.0

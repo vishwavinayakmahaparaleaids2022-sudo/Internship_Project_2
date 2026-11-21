@@ -101,7 +101,7 @@ frontend/
 | Top Products | `GET /api/v1/analytics/sales/top-products` | Top 10 products by gross revenue |
 | Inventory Health | `GET /api/v1/analytics/inventory/overview` + `GET /api/v1/inventory/risk/overview` | Stock units, low-stock SKUs, out-of-stock, reorder needs |
 | Shipping Performance | `GET /api/v1/analytics/shipping/overview` | Total shipments, on-time rate, delayed, avg delay |
-| Returns Summary | `GET /api/v1/analytics/returns/metrics` | 28 returned orders, 3.73% rate, returned sales value |
+| Returns Summary | `GET /api/v1/analytics/returns` | 28 returned orders, 3.73% rate, returned sales value ₹630,493 |
 | Backend Status | `GET /api/v1/health` | API connectivity indicator with version badge |
 
 **Data Integrity:** All dashboard values are real API responses from the SQLite database. No fabricated metrics, no fake growth percentages, no hardcoded values.

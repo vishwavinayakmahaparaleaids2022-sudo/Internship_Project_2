@@ -38,7 +38,7 @@ export default function ShippingPerformance() {
     {
       icon: Clock,
       label: 'Avg. Delay',
-      value: `${data.average_delivery_delay.toFixed(1)} days`,
+      value: `${data.average_delivery_delay.toFixed(2)} days`,
       color: 'bg-slate-500/10 text-slate-400',
     },
   ];
