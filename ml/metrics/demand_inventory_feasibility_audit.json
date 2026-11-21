@@ -1,0 +1,278 @@
+{
+  "catalog_summary": {
+    "total_products": 750,
+    "total_orders": 750,
+    "zero_order_products": 265,
+    "zero_order_pct": 35.33,
+    "one_order_products": 297,
+    "one_order_pct": 39.6,
+    "two_order_products": 132,
+    "two_order_pct": 17.6,
+    "three_plus_order_products": 56,
+    "three_plus_order_pct": 7.47,
+    "max_orders_single_product": 7,
+    "order_count_stats": {
+      "mean": 1.0,
+      "std": 0.998,
+      "median": 1.0,
+      "skewness": 1.2363,
+      "kurtosis": 2.5748
+    },
+    "quantity_sold_stats": {
+      "mean": 2.8987,
+      "std": 3.2752,
+      "median": 2.0,
+      "skewness": 1.5111,
+      "kurtosis": 3.1202
+    }
+  },
+  "inventory_rules_audit": {
+    "future_inventory_requirement_matches_formula": true,
+    "future_req_formula": "max(0, 2 * reorder_level - current_stock)",
+    "future_req_match_count": 750,
+    "low_stock_alert_matches_rule": true,
+    "low_stock_rule": "current_stock < reorder_level",
+    "low_stock_match_count": 750,
+    "low_stock_distribution": {
+      "OK": 659,
+      "ALERT": 91
+    },
+    "active_stockout_count_current_stock_zero": 0,
+    "stock_out_equals_actual_units_sold": false,
+    "stock_out_sold_correlation": -0.0037
+  },
+  "regression_baselines": {
+    "orders": {
+      "mean_baseline": {
+        "mae": 0.7067,
+        "rmse": 0.9973,
+        "r2": 0.0
+      },
+      "median_baseline": {
+        "mae": 0.7067,
+        "rmse": 0.9973,
+        "r2": 0.0
+      },
+      "category_mean_baseline": {
+        "mae": 0.7327,
+        "rmse": 0.9918,
+        "r2": 0.0112
+      },
+      "zero_baseline": {
+        "mae": 1.0,
+        "rmse": 1.4123,
+        "r2": -1.0054
+      }
+    },
+    "quantity": {
+      "mean_baseline": {
+        "mae": 2.496,
+        "rmse": 3.3941,
+        "r2": -0.0754
+      },
+      "median_baseline": {
+        "mae": 2.496,
+        "rmse": 3.3941,
+        "r2": -0.0754
+      },
+      "category_mean_baseline": {
+        "mae": 2.5594,
+        "rmse": 3.2622,
+        "r2": 0.0066
+      },
+      "zero_baseline": {
+        "mae": 2.8987,
+        "rmse": 4.372,
+        "r2": -0.7843
+      }
+    }
+  },
+  "classification_baselines": {
+    "binary_demand": {
+      "accuracy": 0.6467,
+      "balanced_accuracy": 0.5,
+      "precision": 0.6467,
+      "recall": 1.0,
+      "f1_score": 0.7854,
+      "macro_f1": 0.3927
+    },
+    "multitier_demand": {
+      "tier_counts": {
+        "0": 265,
+        "1": 297,
+        "2": 132,
+        "3": 56
+      },
+      "accuracy": 0.396,
+      "balanced_accuracy": 0.25,
+      "macro_f1": 0.1418
+    }
+  },
+  "category_summary": [
+    {
+      "sport_category": "Yoga",
+      "sku_count": 65,
+      "zero_order_skus": 22,
+      "total_orders": 67,
+      "total_units": 209,
+      "total_revenue": 1519802.0,
+      "mean_orders_per_sku": 1.0307692307692307,
+      "mean_units_per_sku": 3.2153846153846155,
+      "zero_order_pct": 33.85
+    },
+    {
+      "sport_category": "Running",
+      "sku_count": 65,
+      "zero_order_skus": 21,
+      "total_orders": 66,
+      "total_units": 189,
+      "total_revenue": 1263526.0,
+      "mean_orders_per_sku": 1.0153846153846153,
+      "mean_units_per_sku": 2.9076923076923076,
+      "zero_order_pct": 32.31
+    },
+    {
+      "sport_category": "Cricket",
+      "sku_count": 58,
+      "zero_order_skus": 20,
+      "total_orders": 62,
+      "total_units": 185,
+      "total_revenue": 1181736.0,
+      "mean_orders_per_sku": 1.0689655172413792,
+      "mean_units_per_sku": 3.189655172413793,
+      "zero_order_pct": 34.48
+    },
+    {
+      "sport_category": "Camping",
+      "sku_count": 54,
+      "zero_order_skus": 19,
+      "total_orders": 58,
+      "total_units": 166,
+      "total_revenue": 1189063.0,
+      "mean_orders_per_sku": 1.0740740740740742,
+      "mean_units_per_sku": 3.074074074074074,
+      "zero_order_pct": 35.19
+    },
+    {
+      "sport_category": "Swimming",
+      "sku_count": 51,
+      "zero_order_skus": 17,
+      "total_orders": 57,
+      "total_units": 154,
+      "total_revenue": 870901.0,
+      "mean_orders_per_sku": 1.1176470588235294,
+      "mean_units_per_sku": 3.019607843137255,
+      "zero_order_pct": 33.33
+    },
+    {
+      "sport_category": "Skating",
+      "sku_count": 55,
+      "zero_order_skus": 19,
+      "total_orders": 55,
+      "total_units": 148,
+      "total_revenue": 1113114.0,
+      "mean_orders_per_sku": 1.0,
+      "mean_units_per_sku": 2.690909090909091,
+      "zero_order_pct": 34.55
+    },
+    {
+      "sport_category": "Hiking",
+      "sku_count": 46,
+      "zero_order_skus": 11,
+      "total_orders": 54,
+      "total_units": 146,
+      "total_revenue": 1033815.0,
+      "mean_orders_per_sku": 1.173913043478261,
+      "mean_units_per_sku": 3.1739130434782608,
+      "zero_order_pct": 23.91
+    },
+    {
+      "sport_category": "Badminton",
+      "sku_count": 55,
+      "zero_order_skus": 18,
+      "total_orders": 52,
+      "total_units": 158,
+      "total_revenue": 944954.0,
+      "mean_orders_per_sku": 0.9454545454545454,
+      "mean_units_per_sku": 2.8727272727272726,
+      "zero_order_pct": 32.73
+    },
+    {
+      "sport_category": "Football",
+      "sku_count": 41,
+      "zero_order_skus": 14,
+      "total_orders": 46,
+      "total_units": 114,
+      "total_revenue": 768132.0,
+      "mean_orders_per_sku": 1.1219512195121952,
+      "mean_units_per_sku": 2.7804878048780486,
+      "zero_order_pct": 34.15
+    },
+    {
+      "sport_category": "Fitness",
+      "sku_count": 49,
+      "zero_order_skus": 19,
+      "total_orders": 44,
+      "total_units": 126,
+      "total_revenue": 1096621.0,
+      "mean_orders_per_sku": 0.8979591836734694,
+      "mean_units_per_sku": 2.5714285714285716,
+      "zero_order_pct": 38.78
+    },
+    {
+      "sport_category": "Cycling",
+      "sku_count": 50,
+      "zero_order_skus": 18,
+      "total_orders": 44,
+      "total_units": 131,
+      "total_revenue": 553432.0,
+      "mean_orders_per_sku": 0.88,
+      "mean_units_per_sku": 2.62,
+      "zero_order_pct": 36.0
+    },
+    {
+      "sport_category": "Boxing",
+      "sku_count": 41,
+      "zero_order_skus": 15,
+      "total_orders": 43,
+      "total_units": 136,
+      "total_revenue": 839154.0,
+      "mean_orders_per_sku": 1.048780487804878,
+      "mean_units_per_sku": 3.317073170731707,
+      "zero_order_pct": 36.59
+    },
+    {
+      "sport_category": "Table Tennis",
+      "sku_count": 45,
+      "zero_order_skus": 21,
+      "total_orders": 37,
+      "total_units": 122,
+      "total_revenue": 1010401.0,
+      "mean_orders_per_sku": 0.8222222222222222,
+      "mean_units_per_sku": 2.7111111111111112,
+      "zero_order_pct": 46.67
+    },
+    {
+      "sport_category": "Basketball",
+      "sku_count": 35,
+      "zero_order_skus": 14,
+      "total_orders": 34,
+      "total_units": 98,
+      "total_revenue": 609660.0,
+      "mean_orders_per_sku": 0.9714285714285714,
+      "mean_units_per_sku": 2.8,
+      "zero_order_pct": 40.0
+    },
+    {
+      "sport_category": "Tennis",
+      "sku_count": 40,
+      "zero_order_skus": 17,
+      "total_orders": 31,
+      "total_units": 92,
+      "total_revenue": 525648.0,
+      "mean_orders_per_sku": 0.775,
+      "mean_units_per_sku": 2.3,
+      "zero_order_pct": 42.5
+    }
+  ]
+}

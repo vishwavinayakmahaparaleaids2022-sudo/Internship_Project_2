@@ -1,8 +1,8 @@
 # Project Implementation Roadmap & Development Milestones
 
 **Project:** Decathlon Sports Retail Analytics & Machine Learning Prediction System  
-**Document Version:** 1.4.0  
-**Status:** Phase 3B Complete (ML Infrastructure & Shipping Delay Prediction Model Serialized, 44/44 Tests Passing)  
+**Document Version:** 1.5.0  
+**Status:** Phase 3C.1 Complete (Product Demand & Inventory Risk Feasibility Audit, 54/54 Tests Passing)  
 
 ---
 
@@ -92,16 +92,30 @@ To ensure strict software quality, prevent regressions, and guarantee alignment 
 - [x] **Task 3.12g: Operational Governance Verdict (APPROVED FOR EXPERIMENTAL DEMONSTRATION ONLY — NOT RECOMMENDED FOR PRODUCTION USE)**
 - [x] **Task 3.12h: Audit Report & Metrics Persistence (`docs/SHIPPING_DELAY_VALIDATION_AUDIT.md`, `ml/metrics/shipping_delay_validation_audit.json`)**
 - [x] **Task 3.12i: Unit Tests for Dynamic Thresholds (46 total passing tests across project)**
-- **Exit Gate:** Architectural review & approval of Validation Audit before proceeding to Phase 3C. *(Pending Review)*
+- **Exit Gate:** Architectural review & approval of Validation Audit. *(Approved)*
 
 ---
 
-#### Phase 3C: Product Demand Velocity & Inventory Risk Modeling *(Next Milestone - Pending Approval)*
-- [ ] **Task 3.13: SKU Cross-Sectional Demand Feature Engineering (`ml/src/demand_features.py`)**
-- [ ] **Task 3.14: SKU Demand Velocity Regressor (Random Forest / Ridge / Gradient Boosting)**
-- [ ] **Task 3.15: Stockout Vulnerability Risk Classifier**
-- [ ] **Task 3.16: Model Serialization & Evaluation Metrics Artifacts**
-- [ ] **Task 3.17: Documentation & Unit Tests**
+#### Phase 3C: Product Demand & Inventory Risk Modeling
+**Objective:** Engineer robust demand velocity metrics, deterministic SCM inventory risk calculations, and experimental SKU classification.
+
+##### Phase 3C.1: Product Demand & Inventory Risk Feasibility Audit *(Completed)*
+- [x] **Task 3.13a: Verified Dataset Audit (750 SKUs, 750 orders, 92.53% $\le 2$ orders, zero-demand 35.33%)**
+- [x] **Task 3.13b: Demand Target Feasibility Analysis (Order count regression, quantity sold, velocity, classification)**
+- [x] **Task 3.13c: Inventory Target Determinism Audit ($\max(0, 2R - S)$ 100% verified, $S < R$ 100% verified, active stockouts $N=0$)**
+- [x] **Task 3.13d: Feature-Target Leakage Investigation & Classification Matrix**
+- [x] **Task 3.13e: Deterministic Baseline Calculations (Regression MAE/RMSE/R², Classification Accuracy/BalAcc/Macro F1)**
+- [x] **Task 3.13f: Candidate Model Feasibility Table & Governance Verdicts**
+- [x] **Task 3.13g: Practical 3-Layer Architecture Recommendation (Demand Analytics, SCM Rule Engine, Experimental ML)**
+- [x] **Task 3.13h: Technical Documentation & Metrics Artifact (`docs/PRODUCT_DEMAND_INVENTORY_FEASIBILITY_AUDIT.md`, `ml/metrics/demand_inventory_feasibility_audit.json`)**
+- [x] **Task 3.13i: Automated Audit Test Suite (`tests/test_ml_demand_inventory_audit.py` — 8 new tests, 54 total passing)**
+- **Exit Gate:** Architectural review & approval of Feasibility Audit before proceeding to Phase 3C.2. *(Pending Review)*
+
+##### Phase 3C.2: Demand Velocity & SCM Inventory Risk Engine Implementation *(Next Milestone - Pending Approval)*
+- [ ] **Task 3.14: SCM Inventory Risk Engine (`ml/src/inventory_rules.py` — DOI, Stockout Vulnerability, Priority Matrix)**
+- [ ] **Task 3.15: Deterministic Demand Velocity Service (`ml/src/demand_analytics.py` — Velocity, ABC Pareto)**
+- [ ] **Task 3.16: Experimental SKU Demand Tier Classifier (`ml/src/models/demand_classifier.py`)**
+- [ ] **Task 3.17: Comprehensive Integration Tests & Verification**
 
 ---
 
