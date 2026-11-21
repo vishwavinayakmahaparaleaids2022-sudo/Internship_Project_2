@@ -1,8 +1,8 @@
 # Project Implementation Roadmap & Development Milestones
 
 **Project:** Decathlon Sports Retail Analytics & Machine Learning Prediction System  
-**Document Version:** 1.7.0  
-**Status:** Phase 3D Complete (Prediction & Intelligence Service Integration, 99/99 Tests Passing)  
+**Document Version:** 1.8.0  
+**Status:** Phase 4.1 Complete (Frontend Foundation & Executive Dashboard, 99/99 Backend Tests Passing)  
 
 ---
 
@@ -127,39 +127,43 @@ To ensure strict software quality, prevent regressions, and guarantee alignment 
 - [x] **Task 3.23: Component Auditing & Operational Status Health Checks (`/api/v1/intelligence/status`, `/overview`)**
 - [x] **Task 3.24: Comprehensive Automated Test Suite (14 new tests, 99/99 total tests passing)**
 - [x] **Task 3.25: Technical Report & Governance Verification (`docs/PHASE_3D_INTELLIGENCE_INTEGRATION_REPORT.md`)**
-- **Exit Gate:** Architectural review & approval of Prediction & Intelligence Service Integration before proceeding to Phase 4 / Phase 5. *(Pending Review)*
+- **Exit Gate:** Architectural review & approval of Prediction & Intelligence Service Integration. *(Approved)*
 
 ---
 
-### Phase 4: Prediction Service Integration
-**Objective:** Expose real-time ML inference endpoints in FastAPI.
-
-- [ ] **Task 4.1: Model Loader & Inference Engine (`backend/app/services/ml_service.py`)**
-- [ ] **Task 4.2: Inference Endpoints (`backend/app/api/v1/predictions.py`)**
-- [ ] **Task 4.3: Input Validation & Edge-Case Handling**
-- **Deliverables:** Live, tested prediction endpoints ready for UI consumption.
-- **Exit Gate:** Automated tests verify end-to-end inference request/response cycles.
-
----
-
-### Phase 5: Modern Frontend Web Application
+### Phase 4: Frontend Web Application
 **Objective:** Build an interactive, polished, dark-themed sports retail management dashboard.
 
-- [ ] **Task 5.1: Project Setup & Component System (Next.js / Tailwind CSS / Recharts)**
-- [ ] **Task 5.2: Executive KPI Dashboard**
-- [ ] **Task 5.3: Inventory & Supply Chain Command Center**
-- [ ] **Task 5.4: Shipping & Fulfillment Performance View**
-- [ ] **Task 5.5: Interactive Machine Learning Studio**
+#### Phase 4.1: Frontend Foundation, Design System & Executive Dashboard *(Completed)*
+- [x] **Task 4.1: Next.js App Router Project Initialization (TypeScript, Tailwind CSS, Recharts, Lucide React, Axios)**
+- [x] **Task 4.2: Design System & UI Primitives (KPICard, PageHeader, SectionHeader, StatusBadge, LoadingSkeleton, ErrorState, EmptyState)**
+- [x] **Task 4.3: Application Shell (Collapsible Sidebar with 4 nav groups, Topbar, AppShell orchestrator)**
+- [x] **Task 4.4: API Client Layer (Axios instance, typed fetch functions for 11+ backend endpoints)**
+- [x] **Task 4.5: Executive Dashboard with Real Data (6 KPI cards, monthly sales area chart, category bar chart, top products table, inventory health, shipping performance, returns summary)**
+- [x] **Task 4.6: Placeholder Routes (/sales, /products, /customers, /inventory, /shipping, /returns, /intelligence)**
+- [x] **Task 4.7: Section-Level Error Handling & Loading States (independent fetch per section, retry capability)**
+- [x] **Task 4.8: TypeScript Verification (0 errors) & Production Build (all 9 routes compiled)**
+- [x] **Task 4.9: Documentation (`docs/PHASE_4_1_FRONTEND_FOUNDATION_REPORT.md`)**
+- **Exit Gate:** TypeScript clean, production build passing, 99/99 backend tests intact. *(Pending Review)*
+
+#### Phase 4.2: Module Dashboard Pages *(Planned)*
+- [ ] **Task 4.10: Sales Analytics Dashboard**
+- [ ] **Task 4.11: Product Catalog & Demand Tiers Dashboard**
+- [ ] **Task 4.12: Customer Segmentation Dashboard**
+- [ ] **Task 4.13: Inventory Management & SCM Dashboard**
+- [ ] **Task 4.14: Shipping & Logistics Dashboard**
+- [ ] **Task 4.15: Returns Analysis Dashboard**
+- [ ] **Task 4.16: Intelligence & ML Governance Dashboard**
 - **Deliverables:** Fully integrated, production-grade frontend communicating with FastAPI backend.
 - **Exit Gate:** Responsive, zero-console-error frontend delivering fluid user experience.
 
 ---
 
-### Phase 6: System Verification, Documentation & Final Handover
+### Phase 5: System Verification, Documentation & Final Handover
 **Objective:** Final integration testing, packaging, and client documentation.
 
-- [ ] **Task 6.1: End-to-End System Integration Testing**
-- [ ] **Task 6.2: Client User Manual & API Documentation**
-- [ ] **Task 6.3: Project Packaging & Startup Scripts**
+- [ ] **Task 5.1: End-to-End System Integration Testing**
+- [ ] **Task 5.2: Client User Manual & API Documentation**
+- [ ] **Task 5.3: Project Packaging & Startup Scripts**
 - **Deliverables:** Complete, fully functional, production-ready portfolio system.
 - **Exit Gate:** Final client & reviewer sign-off.
