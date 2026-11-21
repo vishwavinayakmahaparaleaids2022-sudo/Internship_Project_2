@@ -361,7 +361,14 @@ export default function ProductCatalogTable() {
                   <tr
                     key={prod.product_id}
                     onClick={() => setSelectedProduct(prod)}
-                    className="hover:bg-slate-700/30 transition-colors cursor-pointer group"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedProduct(prod);
+                      }
+                    }}
+                    className="hover:bg-slate-700/30 transition-colors cursor-pointer group focus:outline-none focus:bg-slate-700/40"
                   >
                     <td className="py-2.5 px-3 text-slate-500 font-mono text-xs">#{rankNum}</td>
                     <td className="py-2.5 px-3">

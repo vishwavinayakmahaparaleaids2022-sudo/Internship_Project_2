@@ -1,8 +1,8 @@
 # Project Implementation Roadmap & Development Milestones
 
 **Project:** Decathlon Sports Retail Analytics & Machine Learning Prediction System  
-**Document Version:** 2.0.0  
-**Status:** Phase 4.3.2 Complete (Product Catalog & Demand Tiers Implemented & Verified; 105/105 Backend Tests, Next.js Production Build Passing)  
+**Document Version:** 2.1.0  
+**Status:** Phase 4.3 Complete (Product Catalog & Demand Tiers Module Implemented & QA-Verified; 105/105 Backend Tests, Next.js Production Build Passing)  
 
 ---
 
@@ -202,10 +202,16 @@ To ensure strict software quality, prevent regressions, and guarantee alignment 
 - [x] **Task 4.11j: Detailed SKU Inspection Modal (`ProductDetailModal.tsx`)**
 - [x] **Task 4.11k: Assembled Product Catalog Page (`frontend/app/products/page.tsx`)**
 - [x] **Task 4.11l: Technical Documentation (`docs/PHASE_4_3_2_PRODUCT_CATALOG_IMPLEMENTATION_REPORT.md` and screenshot artifacts)**
-- **Exit Gate:** 105/105 backend tests passing, TypeScript 0 errors, Next.js build passing. *(Pending Architect Sign-off)*
+- **Exit Gate:** 105/105 backend tests passing, TypeScript 0 errors, Next.js build passing. *(Approved)*
 
-##### Phase 4.3.3: Product Catalog Visual & Functional QA *(Planned)*
-- [ ] **Task 4.11m: Product Catalog Visual & Functional QA Inspection**
+##### Phase 4.3.3: Product Catalog Visual & Functional QA *(Completed)*
+- [x] **Task 4.11m: Independent Multi-Breakpoint Visual Inspection (Desktop 1440px, Laptop 1280px, Tablet 768px, Mobile 375px)**
+- [x] **Task 4.11n: Ground Truth Data Reconciliation & Forensic Resolution of ABC Discrepancy (Reconciled SQLite truth: A: ₹11,634,459.00 / B: ₹2,159,659.00 / C: ₹725,841.00)**
+- [x] **Task 4.11o: Backend API & Query Verification (`GET /api/v1/demand/products` across search, 6 filters, 8-way sorting, pagination, bounds)**
+- [x] **Task 4.11p: Defect Remediation — Modal Backdrop & Escape Key Dismiss (`ProductDetailModal.tsx`)**
+- [x] **Task 4.11q: Defect Remediation — Table Row Keyboard Accessibility (`ProductCatalogTable.tsx` tabIndex & Enter key trigger)**
+- [x] **Task 4.11r: Technical QA Report (`docs/PHASE_4_3_3_PRODUCT_CATALOG_QA_REPORT.md` and screenshot artifacts)**
+- **Exit Gate:** Visual, functional, responsive, and data QA verified and passed. *(Pending Architect Sign-off)*
 #### Phase 4.4: Customer Segmentation Dashboard *(Planned)*
 - [ ] **Task 4.12: Customer Segmentation Dashboard**
 #### Phase 4.5: Inventory Management & SCM Dashboard *(Planned)*

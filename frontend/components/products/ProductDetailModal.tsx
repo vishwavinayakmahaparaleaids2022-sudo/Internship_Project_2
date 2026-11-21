@@ -40,6 +40,14 @@ export default function ProductDetailModal({ product, onClose }: ProductDetailMo
     if (!product) return;
     setMlPrediction(null);
 
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        onClose();
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+
     const fetchMl = async () => {
       setLoadingMl(true);
       try {
@@ -59,7 +67,11 @@ export default function ProductDetailModal({ product, onClose }: ProductDetailMo
     };
 
     fetchMl();
-  }, [product]);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [product, onClose]);
 
   if (!product) return null;
 
@@ -67,7 +79,10 @@ export default function ProductDetailModal({ product, onClose }: ProductDetailMo
   const PrioIcon = prioMeta.icon;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
+    <div
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in"
+    >
       <div
         className="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl p-6"
         onClick={(e) => e.stopPropagation()}
