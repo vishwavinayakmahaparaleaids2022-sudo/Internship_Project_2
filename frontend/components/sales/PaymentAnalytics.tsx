@@ -46,6 +46,7 @@ export default function PaymentAnalytics() {
                 innerRadius={55}
                 outerRadius={85}
                 paddingAngle={3}
+                isAnimationActive={false}
               >
                 {sorted.map((_, index) => (
                   <Cell key={`cell-${index}`} fill={PAYMENT_COLORS[index % PAYMENT_COLORS.length]} />

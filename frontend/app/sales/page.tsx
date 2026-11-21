@@ -43,22 +43,26 @@ export default function SalesPage() {
 
       {/* Monthly Trends & Payment Methods Row */}
       <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2">
+        <div className="lg:col-span-2 min-w-0">
           <MonthlySalesTrend />
         </div>
-        <div className="lg:col-span-1">
+        <div className="lg:col-span-1 min-w-0">
           <PaymentAnalytics />
         </div>
       </section>
 
       {/* Category Performance & Brand Performance Row */}
       <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <CategoryPerformance />
-        <BrandPerformance />
+        <div className="min-w-0">
+          <CategoryPerformance />
+        </div>
+        <div className="min-w-0">
+          <BrandPerformance />
+        </div>
       </section>
 
       {/* Product Catalog Performance Explorer */}
-      <section>
+      <section className="min-w-0">
         <ProductPerformanceTable />
       </section>
     </div>

@@ -34,7 +34,7 @@ export default function CategoryPerformance() {
   const sorted = [...data].sort((a, b) => b.gross_sales - a.gross_sales);
 
   return (
-    <div className="bg-slate-800/60 border border-slate-700/50 rounded-xl p-5">
+    <div className="bg-slate-800/60 border border-slate-700/50 rounded-xl p-5 overflow-hidden min-w-0">
       <div className="flex items-center justify-between mb-2">
         <SectionHeader title="Category Performance (15 Sport Segments)" />
         <span className="text-xs text-slate-400 font-medium">
@@ -45,7 +45,7 @@ export default function CategoryPerformance() {
         Gross revenue, physical unit volume, and relative commercial contribution by sport discipline.
       </p>
 
-      <div className="h-80">
+      <div className="h-[360px]">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={sorted}
@@ -67,6 +67,7 @@ export default function CategoryPerformance() {
               axisLine={false}
               tickLine={false}
               width={95}
+              interval={0}
             />
             <Tooltip
               contentStyle={{
@@ -91,7 +92,7 @@ export default function CategoryPerformance() {
                 ];
               }}
             />
-            <Bar dataKey="gross_sales" radius={[0, 4, 4, 0]} maxBarSize={22}>
+            <Bar dataKey="gross_sales" radius={[0, 4, 4, 0]} maxBarSize={16} isAnimationActive={false}>
               {sorted.map((_, idx) => (
                 <Cell key={idx} fill={CATEGORY_COLORS[idx % CATEGORY_COLORS.length]} />
               ))}

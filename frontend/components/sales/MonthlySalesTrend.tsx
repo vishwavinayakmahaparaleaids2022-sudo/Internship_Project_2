@@ -81,7 +81,7 @@ export default function MonthlySalesTrend() {
   };
 
   return (
-    <div className="bg-slate-800/60 border border-slate-700/50 rounded-xl p-5">
+    <div className="bg-slate-800/60 border border-slate-700/50 rounded-xl p-5 overflow-hidden min-w-0">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
         <SectionHeader title="Monthly Sales Velocity & MoM Trajectory" />
         <div className="flex items-center gap-1 bg-slate-900/60 p-1 rounded-lg border border-slate-800">
@@ -173,6 +173,7 @@ export default function MonthlySalesTrend() {
               fill="url(#metricGradient)"
               dot={{ r: 3, fill: getActiveColor() }}
               activeDot={{ r: 5, fill: getActiveColor(), stroke: '#0f172a', strokeWidth: 2 }}
+              isAnimationActive={false}
             />
           </AreaChart>
         </ResponsiveContainer>
