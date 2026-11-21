@@ -10,6 +10,7 @@ from backend.app.api.v1.analytics.returns import router as returns_router
 from backend.app.api.v1.demand import router as demand_router
 from backend.app.api.v1.inventory_risk import router as inventory_risk_router
 from backend.app.api.v1.ml_demand import router as ml_demand_router
+from backend.app.api.v1.intelligence import router as intelligence_router
 
 api_router = APIRouter()
 
@@ -29,3 +30,6 @@ api_router.include_router(returns_router)
 api_router.include_router(demand_router)
 api_router.include_router(inventory_risk_router)
 api_router.include_router(ml_demand_router)
+
+# Unified Prediction & Intelligence Service Layer (Phase 3D)
+api_router.include_router(intelligence_router)
