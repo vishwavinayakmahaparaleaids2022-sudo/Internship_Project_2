@@ -130,6 +130,16 @@ def test_analytics_sales_top_products_sorting_and_validation(api_client: TestCli
     assert len(data_qty) == 5
     assert data_qty[0]["quantity_sold"] >= data_qty[1]["quantity_sold"]
 
+    # Sort by orders count
+    res_ord = api_client.get("/api/v1/analytics/sales/top-products?limit=5&sort_by=orders")
+    assert res_ord.status_code == 200
+    data_ord = res_ord.json()
+    assert len(data_ord) == 5
+    assert data_ord[0]["orders_count"] >= data_ord[1]["orders_count"]
+    # Verify product with top orders
+    assert data_ord[0]["product_id"] == 10417
+    assert data_ord[0]["orders_count"] == 7
+
     # Parameter validation: invalid sort_by
     res_invalid_sort = api_client.get("/api/v1/analytics/sales/top-products?sort_by=invalid")
     assert res_invalid_sort.status_code == 422

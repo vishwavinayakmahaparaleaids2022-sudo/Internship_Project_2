@@ -48,6 +48,63 @@ export interface TopProductItem {
   gross_revenue: number;
 }
 
+// ─── Demand / Brand & Product Schemas ─────────────────────
+export interface DemandVelocity {
+  units_per_day: number;
+  units_per_month: number;
+  orders_per_day: number;
+  orders_per_month: number;
+}
+
+export interface BrandDemandItem {
+  brand: string;
+  sku_count: number;
+  zero_demand_sku_count: number;
+  zero_demand_pct: number;
+  total_orders: number;
+  total_units_sold: number;
+  total_gross_revenue: number;
+  average_catalog_price: number;
+  revenue_contribution_pct: number;
+  demand_velocity: DemandVelocity;
+}
+
+export interface ProductDemandItem {
+  product_id: number;
+  product_name: string;
+  sport_category: string;
+  brand: string;
+  price: number;
+  discount_pct: number;
+  rating: number;
+  catalog_stock: number;
+  reorder_level: number;
+  current_stock: number;
+  total_orders: number;
+  total_units_sold: number;
+  total_gross_revenue: number;
+  average_selling_price: number;
+  first_observed_order_date: string | null;
+  last_observed_order_date: string | null;
+  units_per_day: number;
+  units_per_month: number;
+  orders_per_day: number;
+  orders_per_month: number;
+  is_zero_demand: boolean;
+  demand_tier: string;
+  revenue_contribution_pct: number;
+  cumulative_revenue_pct: number;
+  abc_classification: string;
+}
+
+export interface ProductDemandListResponse {
+  total_count: number;
+  returned_count: number;
+  offset: number;
+  limit: number | null;
+  items: ProductDemandItem[];
+}
+
 // ─── Payment Methods ─────────────────────────────────────
 export interface PaymentMethodSalesItem {
   payment_method: string;

@@ -77,9 +77,14 @@ def get_category_sales(db: Session) -> List[CategorySalesItem]:
 
 def get_top_products(db: Session, limit: int = 10, sort_by: str = "revenue") -> List[TopProductItem]:
     """
-    Ranks top products by actual gross revenue or total quantity sold.
+    Ranks top products by actual gross revenue, total quantity sold, or distinct order count.
     """
-    order_column = desc("gross_revenue") if sort_by == "revenue" else desc("quantity_sold")
+    if sort_by == "revenue":
+        order_column = desc("gross_revenue")
+    elif sort_by == "quantity":
+        order_column = desc("quantity_sold")
+    else:
+        order_column = desc("orders_count")
 
     results = (
         db.query(

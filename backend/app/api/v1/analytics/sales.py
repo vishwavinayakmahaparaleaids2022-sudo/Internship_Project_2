@@ -37,13 +37,13 @@ def get_sales_by_category(db: Session = Depends(get_db)) -> List[CategorySalesIt
 @router.get("/top-products", response_model=List[TopProductItem])
 def get_sales_top_products(
     limit: int = Query(10, ge=1, le=100, description="Number of products to return (1-100)"),
-    sort_by: Literal["revenue", "quantity"] = Query(
-        "revenue", description="Metric to sort by: 'revenue' or 'quantity'"
+    sort_by: Literal["revenue", "quantity", "orders"] = Query(
+        "revenue", description="Metric to sort by: 'revenue', 'quantity', or 'orders'"
     ),
     db: Session = Depends(get_db),
 ) -> List[TopProductItem]:
     """
-    Returns top-ranked products sorted by revenue or quantity sold.
+    Returns top-ranked products sorted by revenue, quantity sold, or order count.
     """
     return get_top_products(db, limit=limit, sort_by=sort_by)
 

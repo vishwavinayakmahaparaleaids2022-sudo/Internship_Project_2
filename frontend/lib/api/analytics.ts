@@ -34,8 +34,13 @@ export async function fetchCategorySales(): Promise<CategorySalesItem[]> {
   return data;
 }
 
-export async function fetchTopProducts(): Promise<TopProductItem[]> {
-  const { data } = await apiClient.get<TopProductItem[]>(`${API_V1}/analytics/sales/top-products`);
+export async function fetchTopProducts(
+  limit = 10,
+  sortBy: 'revenue' | 'quantity' | 'orders' = 'revenue'
+): Promise<TopProductItem[]> {
+  const { data } = await apiClient.get<TopProductItem[]>(
+    `${API_V1}/analytics/sales/top-products?limit=${limit}&sort_by=${sortBy}`
+  );
   return data;
 }
 
