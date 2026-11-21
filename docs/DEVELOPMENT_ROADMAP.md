@@ -1,8 +1,8 @@
 # Project Implementation Roadmap & Development Milestones
 
 **Project:** Decathlon Sports Retail Analytics & Machine Learning Prediction System  
-**Document Version:** 2.1.0  
-**Status:** Phase 4.3 Complete (Product Catalog & Demand Tiers Module Implemented & QA-Verified; 105/105 Backend Tests, Next.js Production Build Passing)  
+**Document Version:** 2.2.0  
+**Status:** Phase 4.4.2 Complete (Customer Analytics Backend & Dashboard Implemented; 116/116 Backend Tests, Next.js Production Build Passing)  
 
 ---
 
@@ -212,8 +212,31 @@ To ensure strict software quality, prevent regressions, and guarantee alignment 
 - [x] **Task 4.11q: Defect Remediation — Table Row Keyboard Accessibility (`ProductCatalogTable.tsx` tabIndex & Enter key trigger)**
 - [x] **Task 4.11r: Technical QA Report (`docs/PHASE_4_3_3_PRODUCT_CATALOG_QA_REPORT.md` and screenshot artifacts)**
 - **Exit Gate:** Visual, functional, responsive, and data QA verified and passed. *(Pending Architect Sign-off)*
-#### Phase 4.4: Customer Segmentation Dashboard *(Planned)*
-- [ ] **Task 4.12: Customer Segmentation Dashboard**
+#### Phase 4.4: Customer Segmentation & Intelligence Dashboard
+
+##### Phase 4.4.1: Customer Segmentation Feasibility Audit & Architectural Plan *(Completed)*
+- [x] **Task 4.12a: Data Invariant & Metric Verification (`docs/PHASE_4_4_1_CUSTOMER_INTELLIGENCE_AUDIT_REPORT.md` — 750 accounts, 750 single orders, ₹14.52M sales, 0 repeat purchases, CLV single-order equivalence)**
+- **Exit Gate:** Architectural review & approval from Project Architect. *(Approved)*
+
+##### Phase 4.4.2: Customer Analytics Backend & Dashboard Implementation *(Completed)*
+- [x] **Task 4.12b: Backend API Suite (`/api/v1/analytics/customers/` — overview, value-tiers, recency, sport-affinities, segments, cities, profiles, list, and single-customer detail)**
+- [x] **Task 4.12c: Automated Backend Unit & Integration Tests (`tests/test_customer_analytics_api.py` — 11/11 tests, 116/116 project tests passing)**
+- [x] **Task 4.12d: 6 Customer Overview KPI Ribbon (`CustomerKpiCards.tsx`)**
+- [x] **Task 4.12e: Empirical Pareto Spend Tier Stratification (`CustomerValueTiers.tsx` — VIP 150 accounts/47.9% rev, Mid 375 accounts/45.3% rev, Core 225 accounts/6.8% rev)**
+- [x] **Task 4.12f: Catalog Customer Segments (`CustomerCatalogSegments.tsx` — Regular 265, New 188, Occasional 155, Premium 142)**
+- [x] **Task 4.12g: Demographic Life-Stage Cohorts (`CustomerProfileAnalytics.tsx` — Mature 357, Adult 267, Young Adult 126)**
+- [x] **Task 4.12h: Geographic Distribution (`CustomerCityAnalytics.tsx` — 10 metropolitan markets ranked by accounts and revenue)**
+- [x] **Task 4.12i: Sporting Discipline Preferences (`CustomerSportAffinity.tsx` — Top 15 categories ranked by customer count, units, and sales)**
+- [x] **Task 4.12j: Purchase Recency Cohorts (`CustomerRecencyCohorts.tsx` — Bimonthly elapsed day cohorts anchored to 31-Aug-2026)**
+- [x] **Task 4.12k: Master Customer Intelligence Explorer (`CustomerExplorerTable.tsx` — multi-attribute search, 5 composable filters, 5 sorts, dual pagination)**
+- [x] **Task 4.12l: Detailed Customer Inspection Modal (`CustomerDetailModal.tsx` — accessible dossier dialog with Escape key and backdrop dismiss)**
+- [x] **Task 4.12m: Assembled Customer Intelligence Page (`frontend/app/customers/page.tsx`)**
+- [x] **Task 4.12n: Technical Implementation Report & Multi-Breakpoint Screenshots (`docs/PHASE_4_4_2_CUSTOMER_INTELLIGENCE_IMPLEMENTATION_REPORT.md`)**
+- **Exit Gate:** 116/116 backend tests passing, TypeScript 0 errors, Next.js build passing. *(Approved)*
+
+##### Phase 4.4.3: Customer Intelligence Visual & Functional QA *(Pending Authorization)*
+- [ ] **Task 4.12o: Independent Visual, Functional, and Data Reconciliation QA**
+
 #### Phase 4.5: Inventory Management & SCM Dashboard *(Planned)*
 - [ ] **Task 4.13: Inventory Management & SCM Dashboard**
 #### Phase 4.6: Shipping & Logistics Dashboard *(Planned)*

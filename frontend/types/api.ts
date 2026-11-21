@@ -300,6 +300,153 @@ export interface CustomerSegmentItem {
   average_order_amount: number;
 }
 
+// ─── Customer Intelligence ────────────────────────────────
+export interface CustomerCityItem {
+  city: string;
+  customer_count: number;
+  orders: number;
+  gross_sales: number;
+  average_order_value: number;
+}
+
+export interface CustomerProfileItem {
+  customer_profile: string;
+  customer_count: number;
+  percentage: number;
+  gross_sales: number;
+  average_order_amount: number;
+}
+
+export interface CustomerOverviewResponse {
+  total_customers: number;
+  total_spend: number;
+  average_spend: number;
+  max_spend: number;
+  average_basket_quantity: number;
+  top_city: string;
+  top_city_customer_count: number;
+  top_city_revenue: number;
+  dominant_profile: string;
+  dominant_profile_percentage: number;
+}
+
+export interface CustomerValueTierItem {
+  tier_id: string;
+  tier_label: string;
+  min_spend: number;
+  max_spend: number;
+  threshold_description: string;
+  customer_count: number;
+  customer_percentage: number;
+  total_revenue: number;
+  revenue_percentage: number;
+  average_spend: number;
+}
+
+export interface CustomerValueTiersResponse {
+  total_customers: number;
+  total_revenue: number;
+  tiers: CustomerValueTierItem[];
+}
+
+export interface CustomerRecencyCohortItem {
+  cohort_id: string;
+  cohort_label: string;
+  days_range: string;
+  min_days: number;
+  max_days: number;
+  customer_count: number;
+  customer_percentage: number;
+  total_revenue: number;
+  average_spend: number;
+}
+
+export interface CustomerRecencyResponse {
+  reference_date: string;
+  total_customers: number;
+  cohorts: CustomerRecencyCohortItem[];
+}
+
+export interface CustomerSportAffinityItem {
+  sport_category: string;
+  customer_count: number;
+  total_units: number;
+  total_revenue: number;
+  average_order_value: number;
+  customer_share_pct: number;
+}
+
+export interface CustomerListItem {
+  customer_id: number;
+  customer_name: string;
+  city: string;
+  customer_segment: string;
+  customer_profile: string;
+  registration_date: string;
+  order_id: number;
+  order_date: string;
+  order_amount: number;
+  quantity: number;
+  payment_method: string;
+  order_status: string;
+  days_since_order: number;
+  value_tier: string;
+  recency_cohort: string;
+  product_id: number;
+  product_name: string;
+  sport_category: string;
+  brand: string;
+}
+
+export interface CustomerListResponse {
+  total_count: number;
+  returned_count: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+  items: CustomerListItem[];
+}
+
+export interface CustomerDetailProduct {
+  product_id: number;
+  product_name: string;
+  sport_category: string;
+  brand: string;
+  catalog_price: number;
+  discount_pct: number;
+  rating: number;
+}
+
+export interface CustomerDetailShipping {
+  shipping_method: string;
+  shipping_cost: number;
+  delivery_location: string;
+  expected_delivery_date: string;
+  actual_delivery_date: string;
+  delivery_delay_days: number;
+  delay_prediction: string;
+}
+
+export interface CustomerDetailResponse {
+  customer_id: number;
+  customer_name: string;
+  city: string;
+  customer_segment: string;
+  customer_profile: string;
+  registration_date: string;
+  order_id: number;
+  order_date: string;
+  order_amount: number;
+  quantity: number;
+  payment_method: string;
+  order_status: string;
+  days_since_order: number;
+  value_tier: string;
+  recency_cohort: string;
+  product: CustomerDetailProduct;
+  shipping?: CustomerDetailShipping | null;
+}
+
 // ─── Health ──────────────────────────────────────────────
 export interface HealthResponse {
   status: string;
