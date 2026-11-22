@@ -57,9 +57,9 @@ export default function CustomerKpiCards() {
       <KPICard
         label="Total Customers"
         value={formatNumber(data.total_customers)}
-        context="100% single-order baseline (750 orders)"
+        context="100% single-order accounts"
         icon={Users}
-        iconColor="text-blue-400"
+        iconColor="text-[#526044]"
       />
 
       {/* 2. Cumulative Spend */}
@@ -68,16 +68,16 @@ export default function CustomerKpiCards() {
         value={formatCurrencyCompact(data.total_spend)}
         context={formatCurrency(data.total_spend)}
         icon={IndianRupee}
-        iconColor="text-emerald-400"
+        iconColor="text-[#526044]"
       />
 
       {/* 3. Average Spend (AOV) */}
       <KPICard
-        label="Average Order Value"
+        label="Average Spend"
         value={formatCurrency(data.average_spend)}
-        context="Mean revenue per transaction"
+        context="Mean basket yield per customer"
         icon={ShoppingBag}
-        iconColor="text-sky-400"
+        iconColor="text-[#7E8F6A]"
       />
 
       {/* 4. Peak Customer Spend */}
@@ -86,25 +86,25 @@ export default function CustomerKpiCards() {
         value={formatCurrency(data.max_spend)}
         context="Maximum observed single basket"
         icon={Award}
-        iconColor="text-amber-400"
+        iconColor="text-[#B58A63]"
       />
 
       {/* 5. Units per Customer */}
       <KPICard
         label="Basket Quantity"
         value={`${data.average_basket_quantity} units`}
-        context="Average items per customer basket"
+        context="Average physical items per order"
         icon={ShoppingBag}
-        iconColor="text-purple-400"
+        iconColor="text-[#7E8F6A]"
       />
 
-      {/* 6. Top Metropolitan City */}
+      {/* 6. Primary Metros */}
       <KPICard
-        label="Top Market: Bengaluru"
-        value={`${data.top_city_customer_count} Accounts`}
-        context={`${formatCurrencyCompact(data.top_city_revenue)} revenue (11.7%)`}
+        label="Top Metro Center"
+        value={data.top_city}
+        context={`${data.top_city_customer_count} accounts (${formatCurrencyCompact(data.top_city_revenue)})`}
         icon={MapPin}
-        iconColor="text-cyan-400"
+        iconColor="text-[#526044]"
       />
     </div>
   );

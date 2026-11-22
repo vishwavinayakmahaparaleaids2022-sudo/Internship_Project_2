@@ -11,18 +11,18 @@ import {
   ResponsiveContainer,
   Cell,
 } from 'recharts';
-import { formatCurrency } from '@/lib/utils/formatting';
+import { formatCurrency, formatNumber, formatPercent } from '@/lib/utils/formatting';
 import { fetchCustomerSegments } from '@/lib/api/customers';
 import type { CustomerSegmentItem } from '@/types/api';
 import SectionHeader from '@/components/ui/SectionHeader';
 import { ChartSkeleton } from '@/components/ui/LoadingSkeleton';
 import ErrorState from '@/components/ui/ErrorState';
 
-const SEGMENT_COLORS: Record<string, string> = {
-  Regular: '#3b82f6', // blue
-  New: '#10b981', // emerald
-  Occasional: '#f59e0b', // amber
-  Premium: '#8b5cf6', // purple
+const SEGMENT_WARM_COLORS: Record<string, string> = {
+  Regular: '#526044', // Deep Olive
+  New: '#7E8F6A', // Soft Olive
+  Occasional: '#CAD8C5', // Eucalyptus
+  Premium: '#DCD4C5', // Warm Sand
 };
 
 export default function CustomerCatalogSegments() {
@@ -61,155 +61,127 @@ export default function CustomerCatalogSegments() {
     );
   }
 
-  const totalCustomers = data.reduce((acc, curr) => acc + curr.customer_count, 0);
-  const totalSales = data.reduce((acc, curr) => acc + curr.gross_sales, 0);
+  const sortedData = [...data].sort((a, b) =>
+    metric === 'customers'
+      ? b.customer_count - a.customer_count
+      : b.gross_sales - a.gross_sales
+  );
 
   return (
-    <div className="bg-slate-900/60 border border-slate-800/80 rounded-xl p-5 shadow-sm">
-      <SectionHeader
-        title="Catalog Customer Segments"
-        action={
-          <div className="flex items-center gap-1 bg-slate-800/70 p-1 rounded-lg border border-slate-700/60 text-xs">
+    <div className="bg-white border border-[#E2DDD2] rounded-xl p-6 shadow-[0_1px_3px_rgba(51,56,49,0.04)] overflow-hidden min-w-0 flex flex-col justify-between h-full">
+      <div>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-2">
+          <SectionHeader
+            title="Catalog Segment Distribution"
+            description="Native dataset customer classification across 4 commercial profile categories"
+          />
+          <div className="flex items-center gap-1 bg-[#F7F6F0] p-1 rounded-lg border border-[#EAE6DC] self-start sm:self-auto shrink-0">
             <button
               onClick={() => setMetric('customers')}
-              className={`px-2.5 py-1 rounded-md transition-colors ${
+              className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
                 metric === 'customers'
-                  ? 'bg-blue-600 text-white font-medium shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#526044] text-white shadow-xs'
+                  : 'text-[#787D74] hover:text-[#333831] hover:bg-white/60'
               }`}
             >
-              Customer Count
+              Accounts
             </button>
             <button
               onClick={() => setMetric('sales')}
-              className={`px-2.5 py-1 rounded-md transition-colors ${
+              className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-all ${
                 metric === 'sales'
-                  ? 'bg-blue-600 text-white font-medium shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#526044] text-white shadow-xs'
+                  : 'text-[#787D74] hover:text-[#333831] hover:bg-white/60'
               }`}
             >
-              Gross Sales (₹)
+              Revenue
             </button>
           </div>
-        }
-      />
-      <p className="text-xs text-slate-400 -mt-2 mb-4">
-        Distribution across dataset classifications (Regular, New, Occasional, Premium)
-      </p>
+        </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-4 items-center">
-        {/* Left: Bar Chart */}
-        <div className="lg:col-span-7 h-64 w-full min-w-0">
+        <div className="h-64 mt-4">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
-              data={data}
-              margin={{ top: 10, right: 10, left: -10, bottom: 0 }}
+              data={sortedData}
+              layout="vertical"
+              margin={{ top: 0, right: 20, left: 10, bottom: 0 }}
             >
-              <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+              <CartesianGrid strokeDasharray="3 3" stroke="#EAE5DB" horizontal={false} />
               <XAxis
-                dataKey="customer_segment"
-                stroke="#64748b"
-                tick={{ fill: '#94a3b8', fontSize: 12 }}
-                axisLine={{ stroke: '#334155' }}
+                type="number"
+                tickFormatter={(v: number) =>
+                  metric === 'customers' ? formatNumber(v) : `₹${(v / 100000).toFixed(1)}L`
+                }
+                tick={{ fill: '#787D74', fontSize: 11 }}
+                axisLine={{ stroke: '#E2DDD2' }}
+                tickLine={false}
               />
               <YAxis
-                stroke="#64748b"
-                tick={{ fill: '#94a3b8', fontSize: 11 }}
-                axisLine={{ stroke: '#334155' }}
-                tickFormatter={(val) =>
-                  metric === 'customers' ? String(val) : `₹${(val / 100000).toFixed(1)}L`
-                }
+                type="category"
+                dataKey="customer_segment"
+                tick={{ fill: '#333831', fontSize: 11, fontWeight: 500 }}
+                axisLine={false}
+                tickLine={false}
+                width={85}
               />
               <Tooltip
-                content={({ active, payload }) => {
-                  if (active && payload && payload.length) {
-                    const item = payload[0].payload as CustomerSegmentItem;
-                    return (
-                      <div className="bg-slate-900 border border-slate-700 rounded-lg p-3 shadow-xl text-xs space-y-1">
-                        <p className="font-semibold text-slate-100">{item.customer_segment}</p>
-                        <div className="flex justify-between gap-4 text-slate-300">
-                          <span>Customers:</span>
-                          <span className="font-medium text-slate-100">
-                            {item.customer_count} ({((item.customer_count / totalCustomers) * 100).toFixed(1)}%)
-                          </span>
-                        </div>
-                        <div className="flex justify-between gap-4 text-slate-300">
-                          <span>Gross Revenue:</span>
-                          <span className="font-medium text-emerald-400">
-                            {formatCurrency(item.gross_sales)} ({((item.gross_sales / totalSales) * 100).toFixed(1)}%)
-                          </span>
-                        </div>
-                        <div className="flex justify-between gap-4 text-slate-300">
-                          <span>Average Order Amount:</span>
-                          <span className="font-medium text-cyan-400">
-                            {formatCurrency(item.average_order_amount)}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  }
-                  return null;
+                contentStyle={{
+                  backgroundColor: '#FFFFFF',
+                  border: '1px solid #E2DDD2',
+                  borderRadius: '8px',
+                  fontSize: '12px',
+                  boxShadow: '0 4px 12px rgba(51, 56, 49, 0.08)',
+                  color: '#333831',
+                }}
+                formatter={(val, _name, props) => {
+                  const item = props.payload as CustomerSegmentItem;
+                  const pct = (item.customer_count / 750) * 100;
+                  return [
+                    <div key="seg-tooltip" className="space-y-1">
+                      <p className="font-semibold text-[#333831]">{item.customer_segment} Segment</p>
+                      <p className="text-xs text-[#787D74]">
+                        Accounts: <span className="font-medium text-[#333831]">{item.customer_count}</span> ({formatPercent(pct)})
+                      </p>
+                      <p className="text-xs text-[#787D74]">
+                        Revenue: <span className="font-semibold text-[#526044]">{formatCurrency(item.gross_sales)}</span>
+                      </p>
+                      <p className="text-xs text-[#787D74]">
+                        Avg Basket: <span className="font-mono text-[#526044]">{formatCurrency(item.average_order_amount)}</span>
+                      </p>
+                    </div>,
+                    metric === 'customers' ? 'Accounts' : 'Revenue',
+                  ];
                 }}
               />
               <Bar
                 dataKey={metric === 'customers' ? 'customer_count' : 'gross_sales'}
-                radius={[4, 4, 0, 0]}
+                radius={[0, 4, 4, 0]}
+                maxBarSize={22}
                 isAnimationActive={false}
               >
-                {data.map((entry) => (
+                {sortedData.map((entry) => (
                   <Cell
-                    key={`cell-${entry.customer_segment}`}
-                    fill={SEGMENT_COLORS[entry.customer_segment] || '#3b82f6'}
+                    key={entry.customer_segment}
+                    fill={SEGMENT_WARM_COLORS[entry.customer_segment] || '#7E8F6A'}
                   />
                 ))}
               </Bar>
             </BarChart>
           </ResponsiveContainer>
         </div>
+      </div>
 
-        {/* Right: Segment Metric Cards */}
-        <div className="lg:col-span-5 grid grid-cols-2 gap-2.5 min-w-0">
-          {data.map((seg) => {
-            const color = SEGMENT_COLORS[seg.customer_segment] || '#3b82f6';
-            const share = ((seg.customer_count / totalCustomers) * 100).toFixed(1);
-            return (
-              <div
-                key={seg.customer_segment}
-                className="p-3 bg-slate-800/40 border border-slate-700/60 rounded-lg text-xs"
-              >
-                <div className="flex items-center gap-1.5 mb-1.5">
-                  <span
-                    className="w-2.5 h-2.5 rounded-full shrink-0"
-                    style={{ backgroundColor: color }}
-                  />
-                  <span className="font-semibold text-slate-200 truncate">
-                    {seg.customer_segment}
-                  </span>
-                </div>
-                <div className="space-y-0.5 text-slate-400">
-                  <div className="flex justify-between text-slate-300">
-                    <span>Customers:</span>
-                    <span className="font-medium text-slate-100">
-                      {seg.customer_count} ({share}%)
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-slate-300">
-                    <span>Revenue:</span>
-                    <span className="font-medium text-emerald-400">
-                      {formatCurrency(seg.gross_sales)}
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-slate-300">
-                    <span>AOV:</span>
-                    <span className="font-medium text-cyan-400">
-                      {formatCurrency(seg.average_order_amount)}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+      <div className="grid grid-cols-4 gap-2 pt-3 mt-3 border-t border-[#EDE8DF] text-center text-xs">
+        {sortedData.map((s) => {
+          const pct = (s.customer_count / 750) * 100;
+          return (
+            <div key={s.customer_segment} className="p-2 rounded-lg bg-[#F7F6F0] border border-[#EAE6DC]">
+              <p className="text-[10px] text-[#787D74] font-medium truncate uppercase">{s.customer_segment}</p>
+              <p className="text-xs font-bold text-[#333831] mt-0.5">{s.customer_count} accts</p>
+              <p className="text-[10px] text-[#526044] font-medium">{formatPercent(pct)}</p>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

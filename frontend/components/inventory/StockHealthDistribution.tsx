@@ -14,7 +14,6 @@ import {
   CheckCircle2,
   Package,
   ClockAlert,
-  Layers,
 } from 'lucide-react';
 import SectionHeader from '@/components/ui/SectionHeader';
 import { ChartSkeleton } from '@/components/ui/LoadingSkeleton';
@@ -27,10 +26,7 @@ const PRIORITY_CONFIG: Record<
   string,
   {
     name: string;
-    color: string;
     chartColor: string;
-    border: string;
-    bg: string;
     badgeBg: string;
     icon: React.ComponentType<{ className?: string }>;
     desc: string;
@@ -38,51 +34,36 @@ const PRIORITY_CONFIG: Record<
 > = {
   CRITICAL_EXPEDITE: {
     name: 'Critical Expedite',
-    color: 'text-rose-400',
-    chartColor: '#f43f5e',
-    border: 'border-rose-500/30',
-    bg: 'bg-rose-500/5',
-    badgeBg: 'bg-rose-500/10 text-rose-300 border-rose-500/20',
+    chartColor: '#C88E72', // Soft Terracotta
+    badgeBg: 'bg-[#FBF1EC] text-[#9A4B2C] border-[#E8C2B3]',
     icon: ShieldAlert,
     desc: 'Severe stock deficit (<50% reorder point) on active-sales SKUs.',
   },
   REORDER_STANDARD: {
     name: 'Standard Reorder',
-    color: 'text-amber-400',
-    chartColor: '#f59e0b',
-    border: 'border-amber-500/30',
-    bg: 'bg-amber-500/5',
-    badgeBg: 'bg-amber-500/10 text-amber-300 border-amber-500/20',
+    chartColor: '#B58A63', // Clay / Ochre
+    badgeBg: 'bg-[#F9F5EC] text-[#7A5B30] border-[#E5D7B8]',
     icon: AlertTriangle,
     desc: 'Stock below reorder safety point; restock recommended.',
   },
   HEALTHY: {
     name: 'Healthy Stock',
-    color: 'text-emerald-400',
-    chartColor: '#10b981',
-    border: 'border-emerald-500/30',
-    bg: 'bg-emerald-500/5',
-    badgeBg: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20',
+    chartColor: '#526044', // Deep Olive
+    badgeBg: 'bg-[#E8EDE4] text-[#526044] border-[#CAD8C5]',
     icon: CheckCircle2,
     desc: 'Optimal inventory buffer with active turnover and balanced coverage.',
   },
   OVERSTOCKED: {
     name: 'Overstocked Buffer',
-    color: 'text-purple-400',
-    chartColor: '#a855f7',
-    border: 'border-purple-500/30',
-    bg: 'bg-purple-500/5',
-    badgeBg: 'bg-purple-500/10 text-purple-300 border-purple-500/20',
+    chartColor: '#A5BAA0', // Eucalyptus
+    badgeBg: 'bg-[#F0F4EE] text-[#4A5D44] border-[#CAD8C5]',
     icon: Package,
     desc: 'Excess inventory (>180d supply & stock > 2× reorder point).',
   },
   ZERO_DEMAND_REVIEW: {
     name: 'Zero-Demand Review',
-    color: 'text-slate-400',
-    chartColor: '#64748b',
-    border: 'border-slate-700/80',
-    bg: 'bg-slate-800/40',
-    badgeBg: 'bg-slate-800 text-slate-300 border-slate-700',
+    chartColor: '#787D74', // Muted Grey
+    badgeBg: 'bg-[#F4F3F0] text-[#52564E] border-[#D8D4CC]',
     icon: ClockAlert,
     desc: 'Zero customer purchases in 243 days with capital tied up in stock.',
   },
@@ -99,24 +80,22 @@ interface CustomTooltipProps {
   payload?: TooltipPayloadItem[];
 }
 
-function PriorityTooltip({ active, payload }: CustomTooltipProps) {
+function CustomTooltip({ active, payload }: CustomTooltipProps) {
   if (!active || !payload || !payload.length) return null;
-  const item = payload[0].payload;
-  const config = PRIORITY_CONFIG[item.priority] || PRIORITY_CONFIG['HEALTHY'];
+  const d = payload[0].payload;
+  const cfg = PRIORITY_CONFIG[d.priority] || PRIORITY_CONFIG.HEALTHY;
+  const skuPct = (d.sku_count / 750) * 100;
 
   return (
-    <div className="bg-slate-900/95 border border-slate-700 p-3 rounded-lg shadow-xl text-xs space-y-1.5 backdrop-blur-sm">
-      <div className="flex items-center gap-2">
-        <div
-          className="w-2.5 h-2.5 rounded-full"
-          style={{ backgroundColor: config.chartColor }}
-        />
-        <span className="font-semibold text-slate-100">{config.name}</span>
-      </div>
-      <div className="text-slate-300 space-y-0.5 pt-1 border-t border-slate-800">
-        <p>Catalog SKUs: <span className="font-medium text-slate-100">{item.sku_count}</span> ({formatPercent(item.sku_count / 750 * 100)})</p>
-        <p>Physical Stock: <span className="font-medium text-slate-100">{formatNumber(item.stock_units)} units</span> ({formatPercent(item.stock_percentage)})</p>
-        <p>Retail Value: <span className="font-medium text-emerald-400">{formatCurrencyCompact(item.retail_value)}</span> ({formatPercent(item.retail_value_percentage)})</p>
+    <div className="bg-white border border-[#E2DDD2] p-3 rounded-xl shadow-xl text-xs space-y-1.5 text-[#333831]">
+      <p className="font-bold flex items-center gap-1.5">
+        <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: cfg.chartColor }} />
+        {cfg.name}
+      </p>
+      <div className="space-y-0.5 text-[#787D74]">
+        <p>SKUs: <span className="font-semibold text-[#333831]">{d.sku_count}</span> ({formatPercent(skuPct)})</p>
+        <p>Stock Units: <span className="font-semibold text-[#333831]">{formatNumber(d.stock_units)}</span> ({formatPercent(d.stock_percentage)})</p>
+        <p>Retail Value: <span className="font-semibold text-[#526044]">{formatCurrencyCompact(d.retail_value)}</span> ({formatPercent(d.retail_value_percentage)})</p>
       </div>
     </div>
   );
@@ -126,52 +105,46 @@ export default function StockHealthDistribution() {
   const [data, setData] = useState<InventoryValuationResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [hoveredKey, setHoveredKey] = useState<string | null>(null);
 
-  const loadValuation = async () => {
+  const loadData = async () => {
     setLoading(true);
     setError(null);
     try {
       const res = await fetchInventoryValuation();
       setData(res);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Failed to load SCM stock health');
+      setError(err instanceof Error ? err.message : 'Failed to load stock health valuation');
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadValuation();
+    loadData();
   }, []);
 
   if (loading) return <ChartSkeleton />;
-  if (error) return <ErrorState message={error} onRetry={loadValuation} />;
+  if (error) return <ErrorState message={error} onRetry={loadData} />;
   if (!data) return null;
 
-  const priorities = data.by_scm_priority;
-  const chartData = priorities.map((p) => ({
+  const chartData = data.by_scm_priority.map((p) => ({
+    ...p,
     name: PRIORITY_CONFIG[p.priority]?.name || p.priority,
-    value: p.stock_units,
-    payload: p,
+    value: p.sku_count,
+    color: PRIORITY_CONFIG[p.priority]?.chartColor || '#787D74',
   }));
 
   return (
-    <div className="bg-slate-900/60 border border-slate-800/80 rounded-xl p-5 shadow-sm space-y-4">
+    <div className="bg-white border border-[#E2DDD2] rounded-xl p-6 shadow-[0_1px_3px_rgba(51,56,49,0.04)]">
       <SectionHeader
         title="Stock Health & SCM Priority Matrix"
-        action={
-          <span className="text-xs text-slate-400">
-            {data.total_catalog_stock.toLocaleString()} units • 750 SKUs
-          </span>
-        }
+        description="Deterministic 5-tier classification based on physical stock, reorder levels, and daily demand velocity"
       />
-      <p className="text-xs text-slate-400 -mt-2">
-        Deterministic SCM stratification balancing stockout risk, immediate replenishment deficits, and capital lockup
-      </p>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center pt-2">
-        {/* Left: Recharts Donut Chart */}
-        <div className="lg:col-span-5 h-[280px] relative flex items-center justify-center">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center mt-4">
+        {/* Donut Chart */}
+        <div className="lg:col-span-5 h-72 relative">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>
               <Pie
@@ -181,91 +154,73 @@ export default function StockHealthDistribution() {
                 cx="50%"
                 cy="50%"
                 innerRadius={68}
-                outerRadius={105}
+                outerRadius={100}
                 paddingAngle={3}
-                stroke="#0f172a"
-                strokeWidth={2}
+                isAnimationActive={false}
               >
-                {chartData.map((entry, index) => {
-                  const prioKey = entry.payload.priority;
-                  const color = PRIORITY_CONFIG[prioKey]?.chartColor || '#64748b';
-                  return <Cell key={`cell-${index}`} fill={color} />;
-                })}
+                {chartData.map((entry) => (
+                  <Cell
+                    key={entry.priority}
+                    fill={entry.color}
+                    stroke="#FFFFFF"
+                    strokeWidth={2}
+                    className="cursor-pointer transition-opacity"
+                    opacity={hoveredKey && hoveredKey !== entry.priority ? 0.35 : 1}
+                    onMouseEnter={() => setHoveredKey(entry.priority)}
+                    onMouseLeave={() => setHoveredKey(null)}
+                  />
+                ))}
               </Pie>
-              <Tooltip content={<PriorityTooltip />} />
+              <Tooltip content={<CustomTooltip />} />
             </PieChart>
           </ResponsiveContainer>
-
-          {/* Central KPI Label */}
           <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-            <span className="text-2xl font-bold text-slate-100">93,869</span>
-            <span className="text-[11px] text-slate-400 font-medium">Physical Units</span>
+            <span className="text-xs text-[#787D74] uppercase tracking-wider font-medium">Catalog SKUs</span>
+            <span className="text-xl font-bold text-[#333831]">
+              750
+            </span>
+            <span className="text-[10px] text-[#526044] font-semibold">100% Monitored</span>
           </div>
         </div>
 
-        {/* Right: 5 Structured Breakdown Cards */}
-        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {priorities.map((item) => {
-            const config = PRIORITY_CONFIG[item.priority] || PRIORITY_CONFIG['HEALTHY'];
-            const Icon = config.icon;
+        {/* Priority Breakdown Cards */}
+        <div className="lg:col-span-7 space-y-2">
+          {data.by_scm_priority.map((p) => {
+            const cfg = PRIORITY_CONFIG[p.priority] || PRIORITY_CONFIG.HEALTHY;
+            const Icon = cfg.icon;
+            const isHovered = hoveredKey === p.priority;
+            const skuPct = (p.sku_count / 750) * 100;
 
             return (
               <div
-                key={item.priority}
-                className={`p-3 rounded-lg border ${config.border} ${config.bg} flex flex-col justify-between transition-colors`}
+                key={p.priority}
+                onMouseEnter={() => setHoveredKey(p.priority)}
+                onMouseLeave={() => setHoveredKey(null)}
+                className={`p-3 rounded-xl border transition-all cursor-pointer ${
+                  isHovered
+                    ? 'bg-[#F7F6F0] border-[#CAD8C5] shadow-xs'
+                    : 'bg-[#FAF8F5] border-[#EAE6DC] hover:border-[#CAD8C5]'
+                }`}
               >
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <div className={`p-1.5 rounded-md ${config.badgeBg}`}>
+                    <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${cfg.badgeBg}`}>
                       <Icon className="w-3.5 h-3.5" />
-                    </div>
-                    <span className="text-xs font-semibold text-slate-200">
-                      {config.name}
+                      {cfg.name}
+                    </span>
+                    <span className="text-xs text-[#787D74] hidden md:inline truncate max-w-xs">{cfg.desc}</span>
+                  </div>
+                  <div className="flex items-center gap-3 text-xs font-semibold shrink-0">
+                    <span className="text-[#333831]">{p.sku_count} SKUs</span>
+                    <span className="text-[#526044]">({formatPercent(skuPct)})</span>
+                    <span className="text-[#787D74] font-mono text-[11px] hidden sm:inline">
+                      {formatCurrencyCompact(p.retail_value)}
                     </span>
                   </div>
-                  <span className="text-xs font-mono text-slate-300">
-                    {item.sku_count} SKUs
-                  </span>
                 </div>
-
-                <div className="grid grid-cols-2 gap-2 text-[11px] pt-1 border-t border-slate-800/80">
-                  <div>
-                    <span className="text-slate-400">Stock Units:</span>
-                    <p className="font-medium text-slate-200">
-                      {formatNumber(item.stock_units)}{' '}
-                      <span className="text-[10px] text-slate-400">
-                        ({formatPercent(item.stock_percentage)})
-                      </span>
-                    </p>
-                  </div>
-                  <div>
-                    <span className="text-slate-400">Retail Exposure:</span>
-                    <p className={`font-semibold ${config.color}`}>
-                      {formatCurrencyCompact(item.retail_value)}{' '}
-                      <span className="text-[10px] text-slate-400 font-normal">
-                        ({formatPercent(item.retail_value_percentage)})
-                      </span>
-                    </p>
-                  </div>
-                </div>
-
-                <p className="text-[10px] text-slate-400 mt-2 leading-tight">
-                  {config.desc}
-                </p>
               </div>
             );
           })}
-
-          {/* Quick Summary Pill */}
-          <div className="p-3 rounded-lg border border-slate-800 bg-slate-900/40 sm:col-span-2 flex items-center justify-between text-xs">
-            <span className="text-slate-400 flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5 text-blue-400" />
-              Overstocked + Zero-Demand Capital Overhang:
-            </span>
-            <span className="font-semibold text-purple-400">
-              585 SKUs (78.0%) • 87,000 units (92.7%) • ₹564.99Cr Retail Exposure
-            </span>
-          </div>
         </div>
       </div>
     </div>

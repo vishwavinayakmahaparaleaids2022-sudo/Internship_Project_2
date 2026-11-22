@@ -15,24 +15,24 @@ const TIER_CONFIG: Record<
   { color: string; bg: string; border: string; text: string; icon: typeof Crown }
 > = {
   vip: {
-    color: '#f59e0b',
-    bg: 'bg-amber-500/10',
-    border: 'border-amber-500/30',
-    text: 'text-amber-400',
+    color: '#526044', // Deep Olive
+    bg: 'bg-[#E8EDE4]',
+    border: 'border-[#CAD8C5]',
+    text: 'text-[#526044]',
     icon: Crown,
   },
   mid: {
-    color: '#38bdf8',
-    bg: 'bg-sky-500/10',
-    border: 'border-sky-500/30',
-    text: 'text-sky-400',
+    color: '#7E8F6A', // Soft Olive
+    bg: 'bg-[#F4F6F1]',
+    border: 'border-[#CAD8C5]',
+    text: 'text-[#7E8F6A]',
     icon: Sparkles,
   },
   core: {
-    color: '#a78bfa',
-    bg: 'bg-purple-500/10',
-    border: 'border-purple-500/30',
-    text: 'text-purple-400',
+    color: '#DCD4C5', // Warm Sand
+    bg: 'bg-[#FAF8F5]',
+    border: 'border-[#E2DDD2]',
+    text: 'text-[#787D74]',
     icon: ShoppingCart,
   },
 };
@@ -85,175 +85,138 @@ export default function CustomerValueTiers() {
   }));
 
   return (
-    <div className="bg-slate-900/60 border border-slate-800/80 rounded-xl p-5 shadow-sm">
+    <div className="bg-white border border-[#E2DDD2] rounded-xl p-6 shadow-[0_1px_3px_rgba(51,56,49,0.04)]">
       <SectionHeader
         title="Empirical Customer Spend Tiers (Pareto Analysis)"
+        description="Empirical spend stratification derived from single-order spend percentiles (Top 20%, Next 50%, Lower 30%)"
         action={
-          <div className="flex items-center gap-1.5 text-xs text-slate-400 bg-slate-800/60 px-2.5 py-1 rounded-md border border-slate-700/50">
-            <Info className="w-3.5 h-3.5 text-cyan-400" />
+          <div className="flex items-center gap-1.5 text-xs text-[#526044] bg-[#E8EDE4] px-3 py-1 rounded-full border border-[#CAD8C5] font-medium">
+            <Info className="w-3.5 h-3.5" />
             <span>Deterministic Thresholds</span>
           </div>
         }
       />
-      <p className="text-xs text-slate-400 -mt-2 mb-4">
-        Empirical spend stratification derived from single-order spend percentiles (Top 20%, Next 50%, Lower 30%)
-      </p>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-4 items-center">
-        {/* Left: Donut Chart */}
-        <div className="lg:col-span-5 flex flex-col items-center justify-center min-w-0">
-          <div className="h-64 w-full relative">
-            <ResponsiveContainer width="100%" height="100%">
-              <PieChart>
-                <Pie
-                  data={chartData}
-                  cx="50%"
-                  cy="50%"
-                  innerRadius={68}
-                  outerRadius={95}
-                  paddingAngle={4}
-                  dataKey="value"
-                  isAnimationActive={false}
-                >
-                  {chartData.map((entry, index) => (
-                    <Cell
-                      key={`cell-${index}`}
-                      fill={entry.color}
-                      stroke="#0f172a"
-                      strokeWidth={2}
-                      className="transition-opacity hover:opacity-80 cursor-pointer"
-                    />
-                  ))}
-                </Pie>
-                <Tooltip
-                  content={({ active, payload }) => {
-                    if (active && payload && payload.length) {
-                      const item = payload[0].payload;
-                      return (
-                        <div className="bg-slate-900 border border-slate-700/80 rounded-lg p-3 shadow-xl text-xs space-y-1">
-                          <p className="font-semibold text-slate-100">{item.name}</p>
-                          <div className="flex items-center justify-between gap-4 text-slate-300">
-                            <span>Customers:</span>
-                            <span className="font-medium text-slate-100">
-                              {item.count} ({item.customerPct}%)
-                            </span>
-                          </div>
-                          <div className="flex items-center justify-between gap-4 text-slate-300">
-                            <span>Gross Revenue:</span>
-                            <span className="font-medium text-emerald-400">
-                              {formatCurrency(item.value)} ({item.revenuePct}%)
-                            </span>
-                          </div>
-                          <div className="flex items-center justify-between gap-4 text-slate-300">
-                            <span>Average Spend:</span>
-                            <span className="font-medium text-cyan-400">
-                              {formatCurrency(item.avgSpend)}
-                            </span>
-                          </div>
-                        </div>
-                      );
-                    }
-                    return null;
-                  }}
-                />
-              </PieChart>
-            </ResponsiveContainer>
-            <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-              <span className="text-xs uppercase tracking-wider text-slate-400">Total Spend</span>
-              <span className="text-lg font-bold text-slate-100">
-                {formatCurrency(data.total_revenue)}
-              </span>
-              <span className="text-[11px] text-slate-400">750 Customers</span>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-3 mt-2 text-xs">
-            {chartData.map((entry) => (
-              <div key={entry.name} className="flex items-center gap-1.5 text-slate-300">
-                <span
-                  className="w-2.5 h-2.5 rounded-full"
-                  style={{ backgroundColor: entry.color }}
-                />
-                <span>{entry.name.split(' ')[0]}</span>
-                <span className="text-slate-400">({entry.revenuePct}%)</span>
-              </div>
-            ))}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center mt-4">
+        {/* Donut Chart */}
+        <div className="lg:col-span-5 h-64 relative">
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie
+                data={chartData}
+                dataKey="value"
+                nameKey="name"
+                cx="50%"
+                cy="50%"
+                innerRadius={65}
+                outerRadius={95}
+                paddingAngle={4}
+                isAnimationActive={false}
+              >
+                {chartData.map((entry) => (
+                  <Cell
+                    key={entry.tier_id}
+                    fill={entry.color}
+                    stroke="#FFFFFF"
+                    strokeWidth={2}
+                    className="cursor-pointer transition-opacity"
+                    opacity={activeTier && activeTier !== entry.tier_id ? 0.4 : 1}
+                    onMouseEnter={() => setActiveTier(entry.tier_id)}
+                    onMouseLeave={() => setActiveTier(null)}
+                  />
+                ))}
+              </Pie>
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: '#FFFFFF',
+                  border: '1px solid #E2DDD2',
+                  borderRadius: '8px',
+                  fontSize: '12px',
+                  boxShadow: '0 4px 12px rgba(51, 56, 49, 0.08)',
+                  color: '#333831',
+                }}
+                formatter={(val, _name, props) => {
+                  const item = (props.payload as (typeof chartData)[0]);
+                  return [
+                    <div key="tier-tooltip" className="space-y-1">
+                      <p className="font-semibold text-[#333831]">{formatCurrency(Number(val))}</p>
+                      <p className="text-xs text-[#787D74]">
+                        Revenue Share: <span className="font-semibold text-[#526044]">{formatPercent(item.revenuePct)}</span>
+                      </p>
+                      <p className="text-xs text-[#787D74]">
+                        Customers: <span className="font-medium text-[#333831]">{item.count}</span> ({formatPercent(item.customerPct)})
+                      </p>
+                      <p className="text-xs text-[#787D74]">
+                        Mean Basket: <span className="font-mono text-[#526044]">{formatCurrency(item.avgSpend)}</span>
+                      </p>
+                    </div>,
+                    'Revenue',
+                  ];
+                }}
+              />
+            </PieChart>
+          </ResponsiveContainer>
+          <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+            <span className="text-xs font-medium text-[#787D74] uppercase tracking-wider">Total Revenue</span>
+            <span className="text-lg font-bold text-[#333831]">
+              {formatCurrency(data.total_revenue)}
+            </span>
           </div>
         </div>
 
-        {/* Right: Tier Breakdown Cards */}
-        <div className="lg:col-span-7 flex flex-col gap-3 min-w-0">
-          {data.tiers.map((tier) => {
-            const config = TIER_CONFIG[tier.tier_id] || TIER_CONFIG.core;
-            const Icon = config.icon;
-            const isHovered = activeTier === tier.tier_id;
+        {/* Tier Cards Grid */}
+        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {data.tiers.map((t) => {
+            const conf = TIER_CONFIG[t.tier_id] || TIER_CONFIG.core;
+            const Icon = conf.icon;
+            const isHovered = activeTier === t.tier_id;
 
             return (
               <div
-                key={tier.tier_id}
-                onMouseEnter={() => setActiveTier(tier.tier_id)}
+                key={t.tier_id}
+                onMouseEnter={() => setActiveTier(t.tier_id)}
                 onMouseLeave={() => setActiveTier(null)}
-                className={`p-4 rounded-lg border transition-all ${config.bg} ${
-                  isHovered ? 'border-slate-500 scale-[1.01]' : config.border
+                className={`p-4 rounded-xl border transition-all cursor-pointer ${
+                  isHovered
+                    ? `${conf.bg} border-[#CAD8C5] shadow-xs`
+                    : 'bg-[#F7F6F0] border-[#EAE6DC] hover:border-[#CAD8C5]'
                 }`}
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <div className={`p-1.5 rounded-md ${config.bg} ${config.text}`}>
-                      <Icon className="w-4 h-4" />
+                <div className="flex items-center justify-between mb-2">
+                  <div className="flex items-center gap-1.5">
+                    <div className={`p-1.5 rounded-md bg-white border border-[#E2DDD2] ${conf.text}`}>
+                      <Icon className="w-3.5 h-3.5" />
                     </div>
-                    <div>
-                      <h4 className="text-sm font-semibold text-slate-100">{tier.tier_label}</h4>
-                      <p className="text-xs text-slate-400">{tier.threshold_description}</p>
-                    </div>
+                    <span className="text-xs font-bold text-[#333831]">{t.tier_label}</span>
                   </div>
-                  <div className="text-right">
-                    <span className="text-sm font-bold text-slate-100">
-                      {tier.customer_count} customers
-                    </span>
-                    <span className="block text-xs text-slate-400">
-                      ({tier.customer_percentage}% of base)
-                    </span>
+                  <span className="text-[10px] text-[#787D74] font-medium uppercase tracking-wider">
+                    {t.customer_count} ({formatPercent(t.customer_percentage)})
+                  </span>
+                </div>
+
+                <div className="mt-2 space-y-1">
+                  <div className="flex justify-between items-baseline">
+                    <span className="text-[11px] text-[#787D74]">Revenue:</span>
+                    <span className="text-xs font-bold text-[#526044]">{formatCurrency(t.total_revenue)}</span>
+                  </div>
+                  <div className="flex justify-between items-baseline">
+                    <span className="text-[11px] text-[#787D74]">Rev Share:</span>
+                    <span className="text-xs font-semibold text-[#333831]">{formatPercent(t.revenue_percentage)}</span>
+                  </div>
+                  <div className="flex justify-between items-baseline">
+                    <span className="text-[11px] text-[#787D74]">Avg Basket:</span>
+                    <span className="text-xs font-medium text-[#787D74] font-mono">{formatCurrency(t.average_spend)}</span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-800/80 text-xs">
-                  <div>
-                    <span className="text-slate-400 block">Total Revenue</span>
-                    <span className="font-semibold text-emerald-400">
-                      {formatCurrency(tier.total_revenue)}
-                    </span>
-                    <span className="text-[10px] text-slate-400 block">
-                      {tier.revenue_percentage}% of total sales
-                    </span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 block">Average Spend</span>
-                    <span className="font-semibold text-cyan-400">
-                      {formatCurrency(tier.average_spend)}
-                    </span>
-                    <span className="text-[10px] text-slate-400 block">Per order</span>
-                  </div>
-                  <div>
-                    <span className="text-slate-400 block">Spend Range</span>
-                    <span className="font-medium text-slate-200">
-                      ₹{Math.round(tier.min_spend).toLocaleString('en-IN')} – ₹{Math.round(tier.max_spend).toLocaleString('en-IN')}
-                    </span>
-                    <span className="text-[10px] text-slate-400 block">Min – Max</span>
-                  </div>
+                <div className="mt-3 pt-2.5 border-t border-[#EDE8DF] text-[10px] text-[#787D74]">
+                  <span>Threshold: </span>
+                  <span className="font-semibold text-[#333831]">{t.threshold_description}</span>
                 </div>
               </div>
             );
           })}
         </div>
-      </div>
-
-      {/* Analytical Callout */}
-      <div className="mt-4 p-3 bg-slate-800/40 border border-slate-700/50 rounded-lg text-xs text-slate-300 flex items-start gap-2.5">
-        <Info className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
-        <p>
-          <strong className="text-slate-200 font-medium">Pareto Intelligence:</strong> The top 20% of customers (150 VIP accounts with basket spend ≥ ₹32,762) drive <strong className="text-amber-400 font-medium">47.9%</strong> of all revenue, while the top 70% combined (VIP + Mid-Tier) account for <strong className="text-sky-400 font-medium">93.2%</strong> of total retail revenue.
-        </p>
       </div>
     </div>
   );

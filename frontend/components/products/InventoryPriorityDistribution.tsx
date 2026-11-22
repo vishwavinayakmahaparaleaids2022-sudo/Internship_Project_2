@@ -12,36 +12,36 @@ import { ShieldCheck, AlertOctagon, AlertTriangle, Layers, Clock } from 'lucide-
 const PRIORITY_META = {
   CRITICAL_EXPEDITE: {
     label: 'Critical Expedite',
-    color: '#f43f5e',
-    badgeBg: 'bg-rose-500/10 text-rose-400 border-rose-500/20',
+    color: '#C88E72', // Soft Terracotta
+    badgeBg: 'bg-[#FBF1EC] text-[#9A4B2C] border-[#E8C2B3]',
     icon: AlertOctagon,
     desc: 'Severe deficit (<50% reorder) on active SKU',
   },
   REORDER_STANDARD: {
     label: 'Standard Reorder',
-    color: '#f59e0b',
-    badgeBg: 'bg-amber-500/10 text-amber-400 border-amber-500/20',
+    color: '#B58A63', // Clay / Ochre
+    badgeBg: 'bg-[#F9F5EC] text-[#7A5B30] border-[#E5D7B8]',
     icon: AlertTriangle,
     desc: 'Stock below reorder level (current < reorder)',
   },
   HEALTHY: {
     label: 'Healthy Stock',
-    color: '#10b981',
-    badgeBg: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20',
+    color: '#526044', // Deep Olive
+    badgeBg: 'bg-[#E8EDE4] text-[#526044] border-[#CAD8C5]',
     icon: ShieldCheck,
     desc: 'Adequate stock with active turnover & safe DOI',
   },
   OVERSTOCKED: {
     label: 'Overstocked',
-    color: '#06b6d4',
-    badgeBg: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/20',
+    color: '#A5BAA0', // Eucalyptus
+    badgeBg: 'bg-[#F0F4EE] text-[#4A5D44] border-[#CAD8C5]',
     icon: Layers,
     desc: 'Active demand with >180 days of supply held',
   },
   ZERO_DEMAND_REVIEW: {
     label: 'Zero-Demand Review',
-    color: '#6366f1',
-    badgeBg: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20',
+    color: '#787D74', // Muted Grey
+    badgeBg: 'bg-[#F4F3F0] text-[#52564E] border-[#D8D4CC]',
     icon: Clock,
     desc: 'Adequate stock but 0 orders in 243 days',
   },
@@ -71,18 +71,20 @@ export default function InventoryPriorityDistribution() {
   });
 
   return (
-    <div className="bg-slate-800/60 border border-slate-700/50 rounded-xl p-5 overflow-hidden min-w-0 flex flex-col justify-between h-full">
+    <div className="bg-white border border-[#E2DDD2] rounded-xl p-6 shadow-[0_1px_3px_rgba(51,56,49,0.04)] overflow-hidden min-w-0 flex flex-col justify-between h-full">
       <div>
         <div className="flex items-center justify-between mb-2">
-          <SectionHeader title="SCM Replenishment Priority Matrix" />
-          <span className="text-xs text-slate-400 font-medium">5 Deterministic Tiers</span>
+          <SectionHeader 
+            title="SCM Replenishment Priority Matrix" 
+            description="Supply chain prioritization derived from stock levels, reorder thresholds, and daily demand velocity." 
+          />
+          <span className="text-xs text-[#526044] font-semibold bg-[#E8EDE4] border border-[#CAD8C5] px-2.5 py-1 rounded-full shrink-0">
+            5 Deterministic Tiers
+          </span>
         </div>
-        <p className="text-xs text-slate-500 mb-4">
-          Supply chain prioritization derived from stock levels, reorder thresholds, and daily demand velocity.
-        </p>
 
         {/* Segmented Distribution Bar */}
-        <div className="h-4 w-full bg-slate-900 rounded-full flex overflow-hidden p-0.5 border border-slate-800 mb-4">
+        <div className="h-4 w-full bg-[#EAE6DC] rounded-full flex overflow-hidden p-0.5 border border-[#E2DDD2] my-4">
           {priorityEntries.map((item) => (
             <div
               key={item.key}
@@ -100,19 +102,20 @@ export default function InventoryPriorityDistribution() {
             return (
               <div
                 key={item.key}
-                className="flex items-center justify-between p-2 rounded-lg bg-slate-900/50 border border-slate-800/80 text-xs"
+                className="flex items-center justify-between p-2.5 rounded-lg bg-[#F7F6F0] border border-[#EAE6DC]"
               >
-                <div className="flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: item.color }} />
-                  <Icon className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  <div>
-                    <span className="font-semibold text-slate-200">{item.label}</span>
-                    <p className="text-[10px] text-slate-500 hidden sm:block">{item.desc}</p>
-                  </div>
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span
+                    className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold border ${item.badgeBg}`}
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                    {item.label}
+                  </span>
+                  <span className="text-xs text-[#787D74] truncate hidden sm:inline">{item.desc}</span>
                 </div>
-                <div className="text-right shrink-0">
-                  <span className="font-bold text-slate-100">{formatNumber(item.count)} SKUs</span>
-                  <span className="text-slate-400 text-[10px] ml-1.5">({formatPercent(item.pct)})</span>
+                <div className="flex items-center gap-2 text-xs font-semibold shrink-0">
+                  <span className="text-[#333831]">{item.count} SKUs</span>
+                  <span className="text-[#526044] w-12 text-right">({item.pct.toFixed(1)}%)</span>
                 </div>
               </div>
             );
@@ -120,17 +123,11 @@ export default function InventoryPriorityDistribution() {
         </div>
       </div>
 
-      {/* SVI Summary Footer */}
-      <div className="pt-3 border-t border-slate-700/40 flex items-center justify-between text-[11px] text-slate-400">
-        <div>
-          <span>Stockout Vulnerability (SVI): </span>
-          <span className="text-slate-200 font-medium">Mean {data.stockout_vulnerability_stats.mean_svi}</span>
-          <span className="text-slate-500 mx-1">|</span>
-          <span className="text-slate-200 font-medium">Max {data.stockout_vulnerability_stats.max_svi}</span>
-        </div>
-        <div className="text-emerald-400 font-medium">
-          Active Stockouts: 0 SKUs
-        </div>
+      <div className="pt-3 border-t border-[#EDE8DF] flex items-center justify-between text-xs text-[#787D74]">
+        <span>Total Reorder Queue: {data.reorder_required_skus} SKUs</span>
+        <span className="font-semibold text-[#526044]">
+          {formatNumber(data.total_required_replenishment_units)} Units Required
+        </span>
       </div>
     </div>
   );

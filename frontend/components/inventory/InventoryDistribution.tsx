@@ -43,37 +43,40 @@ function DistributionTooltip({ active, payload, metric }: CustomTooltipProps) {
   const d = payload[0].payload;
 
   return (
-    <div className="bg-slate-900/95 border border-slate-700 p-3 rounded-lg shadow-xl text-xs space-y-1 backdrop-blur-sm">
-      <span className="font-semibold text-slate-100">{d.name}</span>
-      <div className="pt-1 border-t border-slate-800 text-slate-300 space-y-0.5">
-        <p>Catalog SKUs: <span className="font-medium text-slate-100">{d.skus}</span></p>
+    <div className="bg-white border border-[#E2DDD2] p-3 rounded-xl shadow-xl text-xs space-y-1 text-[#333831]">
+      <span className="font-semibold text-[#333831]">{d.name}</span>
+      <div className="pt-1 border-t border-[#EDE8DF] text-[#787D74] space-y-0.5">
+        <p>Catalog SKUs: <span className="font-medium text-[#333831]">{d.skus}</span></p>
         <p>
-          Physical Stock:{' '}
-          <span className={`font-semibold ${metric === 'units' ? 'text-blue-400' : 'text-slate-100'}`}>
-            {formatNumber(d.stock)} units ({formatPercent(d.stockPct)})
-          </span>
+          Physical Stock: <span className="font-medium text-[#333831]">{formatNumber(d.stock)} units</span>{' '}
+          ({formatPercent(d.stockPct)})
         </p>
         <p>
-          Retail Value:{' '}
-          <span className={`font-semibold ${metric === 'value' ? 'text-emerald-400' : 'text-slate-100'}`}>
-            {formatCurrency(d.retailValue)} ({formatPercent(d.valPct)})
-          </span>
+          Retail Value: <span className="font-semibold text-[#526044]">{formatCurrency(d.retailValue)}</span>{' '}
+          ({formatPercent(d.valPct)})
         </p>
-        <p className="text-amber-400">Low-Stock SKUs: <span className="font-medium">{d.lowStock}</span></p>
+        {d.lowStock > 0 && (
+          <p className="text-[#C88E72] font-medium">Low Stock SKUs: {d.lowStock}</p>
+        )}
       </div>
     </div>
   );
 }
 
+const WARM_DIST_COLORS = [
+  '#526044', '#5E6D54', '#6A7C64', '#768B74', '#7E8F6A',
+  '#8B9B78', '#98A886', '#A5BAA0', '#B2C4AD', '#BFCEBB',
+  '#CCC6B8', '#D8D0C5', '#DCD4C5', '#C4BAA9', '#B58A63',
+];
+
 export default function InventoryDistribution() {
+  const [viewBy, setViewBy] = useState<'category' | 'brand'>('category');
+  const [metric, setMetric] = useState<'units' | 'value'>('units');
+
   const [categories, setCategories] = useState<CategoryInventoryItem[]>([]);
   const [brands, setBrands] = useState<BrandInventoryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-
-  // Toggles
-  const [dimension, setDimension] = useState<'category' | 'brand'>('category');
-  const [metric, setMetric] = useState<'units' | 'value'>('units');
 
   const loadData = async () => {
     setLoading(true);
@@ -97,89 +100,75 @@ export default function InventoryDistribution() {
   }, []);
 
   const chartData = useMemo(() => {
-    const rawList = dimension === 'category' ? categories : brands;
-    const mapped = rawList.map((item) => {
-      const name = 'category' in item ? item.category : item.brand;
-      const stock = item.total_stock;
-      const retailValue = item.total_retail_value || 0;
-      const stockPct = item.stock_percentage || 0;
-      const valPct = item.retail_value_percentage || 0;
-
-      return {
-        name,
-        skus: item.total_skus,
-        stock,
-        retailValue,
-        stockPct,
-        valPct,
-        lowStock: item.low_stock_skus,
-        displayValue: metric === 'units' ? stock : retailValue,
-      };
-    });
-
-    // Sort descending by displayValue
-    return mapped.sort((a, b) => b.displayValue - a.displayValue);
-  }, [dimension, metric, categories, brands]);
+    if (viewBy === 'category') {
+      return categories.map((c) => ({
+        name: c.category,
+        skus: c.total_skus,
+        stock: c.total_stock,
+        retailValue: c.total_retail_value || 0,
+        stockPct: c.stock_percentage || 0,
+        valPct: c.retail_value_percentage || 0,
+        lowStock: c.low_stock_skus,
+      }));
+    } else {
+      return brands.map((b) => ({
+        name: b.brand,
+        skus: b.total_skus,
+        stock: b.total_stock,
+        retailValue: b.total_retail_value,
+        stockPct: b.stock_percentage,
+        valPct: b.retail_value_percentage,
+        lowStock: b.low_stock_skus,
+      }));
+    }
+  }, [viewBy, categories, brands]);
 
   if (loading) return <ChartSkeleton />;
   if (error) return <ErrorState message={error} onRetry={loadData} />;
 
-  const isUnits = metric === 'units';
-  const barColor = isUnits ? '#3b82f6' : '#10b981';
-
   return (
-    <div className="bg-slate-900/60 border border-slate-800/80 rounded-xl p-5 shadow-sm space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <SectionHeader
-            title="Inventory Distribution & Allocation"
-            action={
-              <span className="text-xs text-slate-400">
-                {dimension === 'category' ? '15 Sport Categories' : '10 Portfolio Brands'}
-              </span>
-            }
-          />
-          <p className="text-xs text-slate-400 -mt-2">
-            Multi-dimensional allocation of physical stock volume and retail capital exposure
-          </p>
-        </div>
+    <div className="bg-white border border-[#E2DDD2] rounded-xl p-6 shadow-[0_1px_3px_rgba(51,56,49,0.04)]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#EDE8DF]">
+        <SectionHeader
+          title="Inventory Distribution (Categories & Brands)"
+          description="Physical stock units and retail capital exposure across sport disciplines and brand portfolios"
+        />
 
-        {/* Dual Control Toggles */}
         <div className="flex flex-wrap items-center gap-2">
-          {/* Dimension Toggle: Category vs Brand */}
-          <div className="flex items-center p-0.5 rounded-lg bg-slate-800 border border-slate-700/80 text-xs">
+          {/* Dimension Toggle */}
+          <div className="flex items-center gap-1 bg-[#F7F6F0] p-1 rounded-lg border border-[#EAE6DC] text-xs">
             <button
-              onClick={() => setDimension('category')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md transition-colors ${
-                dimension === 'category'
-                  ? 'bg-blue-600 text-white font-medium shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
+              onClick={() => setViewBy('category')}
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md transition-all ${
+                viewBy === 'category'
+                  ? 'bg-[#526044] text-white font-semibold shadow-xs'
+                  : 'text-[#787D74] hover:text-[#333831] hover:bg-white/60'
               }`}
             >
               <Layers className="w-3.5 h-3.5" />
-              <span>Category</span>
+              <span>Categories (15)</span>
             </button>
             <button
-              onClick={() => setDimension('brand')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md transition-colors ${
-                dimension === 'brand'
-                  ? 'bg-blue-600 text-white font-medium shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
+              onClick={() => setViewBy('brand')}
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md transition-all ${
+                viewBy === 'brand'
+                  ? 'bg-[#526044] text-white font-semibold shadow-xs'
+                  : 'text-[#787D74] hover:text-[#333831] hover:bg-white/60'
               }`}
             >
               <Building2 className="w-3.5 h-3.5" />
-              <span>Brand</span>
+              <span>Brands (10)</span>
             </button>
           </div>
 
-          {/* Metric Toggle: Units vs Value */}
-          <div className="flex items-center p-0.5 rounded-lg bg-slate-800 border border-slate-700/80 text-xs">
+          {/* Metric Toggle */}
+          <div className="flex items-center gap-1 bg-[#F7F6F0] p-1 rounded-lg border border-[#EAE6DC] text-xs">
             <button
               onClick={() => setMetric('units')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md transition-colors ${
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-md transition-all ${
                 metric === 'units'
-                  ? 'bg-emerald-600 text-white font-medium shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#526044] text-white font-semibold shadow-xs'
+                  : 'text-[#787D74] hover:text-[#333831] hover:bg-white/60'
               }`}
             >
               <Package className="w-3.5 h-3.5" />
@@ -187,55 +176,55 @@ export default function InventoryDistribution() {
             </button>
             <button
               onClick={() => setMetric('value')}
-              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-md transition-colors ${
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-md transition-all ${
                 metric === 'value'
-                  ? 'bg-emerald-600 text-white font-medium shadow-sm'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'bg-[#526044] text-white font-semibold shadow-xs'
+                  : 'text-[#787D74] hover:text-[#333831] hover:bg-white/60'
               }`}
             >
               <IndianRupee className="w-3.5 h-3.5" />
-              <span>Retail Value (₹)</span>
+              <span>Retail Value</span>
             </button>
           </div>
         </div>
       </div>
 
-      {/* Ranked Horizontal Bar Chart */}
-      <div className="h-[420px] w-full pt-3">
+      <div className="h-80 w-full mt-4">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={chartData}
             layout="vertical"
-            margin={{ top: 5, right: 30, left: 20, bottom: 5 }}
+            margin={{ top: 5, right: 20, left: 20, bottom: 5 }}
           >
-            <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" horizontal={false} />
+            <CartesianGrid strokeDasharray="3 3" stroke="#EAE5DB" horizontal={false} />
             <XAxis
               type="number"
-              stroke="#64748b"
-              fontSize={11}
-              tickFormatter={(val) => (isUnits ? formatNumber(val) : formatCurrencyCompact(val))}
+              tick={{ fill: '#787D74', fontSize: 11 }}
+              axisLine={{ stroke: '#E2DDD2' }}
+              tickLine={false}
+              tickFormatter={(v: number) =>
+                metric === 'units' ? formatNumber(v) : formatCurrencyCompact(v)
+              }
             />
             <YAxis
               type="category"
               dataKey="name"
-              stroke="#94a3b8"
-              fontSize={11}
-              width={100}
-              tickLine={false}
+              tick={{ fill: '#333831', fontSize: 11, fontWeight: 500 }}
               axisLine={false}
+              tickLine={false}
+              width={100}
             />
             <Tooltip content={<DistributionTooltip metric={metric} />} />
             <Bar
-              dataKey="displayValue"
-              fill={barColor}
+              dataKey={metric === 'units' ? 'stock' : 'retailValue'}
               radius={[0, 4, 4, 0]}
-              barSize={16}
+              maxBarSize={18}
+              isAnimationActive={false}
             >
               {chartData.map((_, index) => (
                 <Cell
                   key={`cell-${index}`}
-                  fill={isUnits ? '#3b82f6' : '#10b981'}
-                  opacity={1 - index * 0.03}
+                  fill={WARM_DIST_COLORS[index % WARM_DIST_COLORS.length]}
                 />
               ))}
             </Bar>

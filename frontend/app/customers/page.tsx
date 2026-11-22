@@ -26,11 +26,11 @@ export default function CustomersPage() {
     ? 'Connecting…'
     : health.error
     ? 'Backend Offline'
-    : `API v${health.data?.version ?? ''}`;
+    : `SQLite Engine v${health.data?.version ?? '1.0'}`;
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
+    <div className="space-y-8 max-w-7xl mx-auto">
+      {/* Editorial Header */}
       <PageHeader
         title="Customer Intelligence & Segmentation"
         description="Empirical spend stratification (VIP, Mid-Tier, Core), bimonthly purchase recency cohorts, geographic metropolitan analytics, demographic life-stage profiles, sport discipline affinities, and master customer dossier explorer across all 750 registered accounts."

@@ -17,44 +17,47 @@ export default function ReturnsSummary() {
   if (!data) return null;
 
   return (
-    <div className="bg-slate-800/60 border border-slate-700/50 rounded-xl p-5">
-      <SectionHeader title="Returns Summary" />
-      <div className="grid grid-cols-3 gap-3 mb-4">
-        <div className="flex items-center gap-3 p-3 rounded-lg bg-slate-900/40">
-          <div className="p-2 rounded-lg bg-red-500/10 text-red-400">
-            <RotateCcw className="w-4 h-4" />
+    <div className="bg-white border border-[#E2DDD2] rounded-xl p-5 shadow-[0_1px_3px_rgba(51,56,49,0.04)] flex flex-col justify-between">
+      <div>
+        <SectionHeader title="Returns & Adjustments" description="Customer returns and revenue restitution" />
+        <div className="grid grid-cols-3 gap-3 mt-4">
+          <div className="p-3.5 rounded-lg bg-[#F7F6F0] border border-[#EAE6DC]">
+            <div className="flex items-center gap-2 mb-1.5">
+              <div className="p-1.5 rounded-md bg-white border border-[#E2DDD2] text-[#C88E72]">
+                <RotateCcw className="w-3.5 h-3.5" />
+              </div>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#787D74]">Returned</span>
+            </div>
+            <p className="text-base font-semibold text-[#333831]">{formatNumber(data.returned_orders_count)}</p>
+            <p className="text-[10px] text-[#787D74] mt-0.5">Orders reversed</p>
           </div>
-          <div>
-            <p className="text-xs text-slate-400">Returned</p>
-            <p className="text-sm font-semibold text-slate-200">
-              {formatNumber(data.returned_orders_count)} orders
-            </p>
+
+          <div className="p-3.5 rounded-lg bg-[#F7F6F0] border border-[#EAE6DC]">
+            <div className="flex items-center gap-2 mb-1.5">
+              <div className="p-1.5 rounded-md bg-white border border-[#E2DDD2] text-[#B58A63]">
+                <Package className="w-3.5 h-3.5" />
+              </div>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#787D74]">Rate</span>
+            </div>
+            <p className="text-base font-semibold text-[#333831]">{formatPercent(data.return_percentage)}</p>
+            <p className="text-[10px] text-[#787D74] mt-0.5">Of gross volume</p>
           </div>
-        </div>
-        <div className="flex items-center gap-3 p-3 rounded-lg bg-slate-900/40">
-          <div className="p-2 rounded-lg bg-amber-500/10 text-amber-400">
-            <Package className="w-4 h-4" />
-          </div>
-          <div>
-            <p className="text-xs text-slate-400">Return Rate</p>
-            <p className="text-sm font-semibold text-slate-200">
-              {formatPercent(data.return_percentage)}
-            </p>
-          </div>
-        </div>
-        <div className="flex items-center gap-3 p-3 rounded-lg bg-slate-900/40">
-          <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-400">
-            <IndianRupee className="w-4 h-4" />
-          </div>
-          <div>
-            <p className="text-xs text-slate-400">Value Returned</p>
-            <p className="text-sm font-semibold text-slate-200">
-              {formatCurrency(data.gross_sales_returned)}
-            </p>
+
+          <div className="p-3.5 rounded-lg bg-[#F7F6F0] border border-[#EAE6DC]">
+            <div className="flex items-center gap-2 mb-1.5">
+              <div className="p-1.5 rounded-md bg-white border border-[#E2DDD2] text-[#526044]">
+                <IndianRupee className="w-3.5 h-3.5" />
+              </div>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#787D74]">Value</span>
+            </div>
+            <p className="text-base font-semibold text-[#333831]">{formatCurrency(data.gross_sales_returned)}</p>
+            <p className="text-[10px] text-[#787D74] mt-0.5">Total refunded</p>
           </div>
         </div>
       </div>
-      <p className="text-xs text-slate-500 italic">{data.data_notice}</p>
+      <div className="mt-4 pt-3 border-t border-[#EDE8DF]">
+        <p className="text-[11px] text-[#787D74] leading-relaxed italic">{data.data_notice}</p>
+      </div>
     </div>
   );
 }

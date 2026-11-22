@@ -21,43 +21,57 @@ export default function ShippingPerformance() {
       icon: Truck,
       label: 'Total Shipments',
       value: formatNumber(data.total_shipments),
-      color: 'bg-blue-500/10 text-blue-400',
+      badge: 'Fulfilled orders',
+      iconColor: 'text-[#526044]',
     },
     {
       icon: CheckCircle,
-      label: 'On-Time Deliveries',
-      value: `${formatNumber(data.on_time_shipments)} (${formatPercent(data.delivery_performance_percentage)})`,
-      color: 'bg-emerald-500/10 text-emerald-400',
+      label: 'On-Time Fulfillment',
+      value: formatPercent(data.delivery_performance_percentage),
+      badge: `${formatNumber(data.on_time_shipments)} on schedule`,
+      iconColor: 'text-[#7E8F6A]',
     },
     {
       icon: AlertCircle,
-      label: 'Delayed Shipments',
+      label: 'Delayed Dispatch',
       value: formatNumber(data.delayed_shipments),
-      color: 'bg-amber-500/10 text-amber-400',
+      badge: `${formatPercent((data.delayed_shipments / data.total_shipments) * 100)} of routes`,
+      iconColor: 'text-[#C88E72]',
     },
     {
       icon: Clock,
-      label: 'Avg. Delay',
-      value: `${data.average_delivery_delay.toFixed(2)} days`,
-      color: 'bg-slate-500/10 text-slate-400',
+      label: 'Avg. Route Latency',
+      value: `${data.average_delivery_delay.toFixed(1)} days`,
+      badge: 'Mean delivery transit',
+      iconColor: 'text-[#787D74]',
     },
   ];
 
   return (
-    <div className="bg-slate-800/60 border border-slate-700/50 rounded-xl p-5">
-      <SectionHeader title="Shipping Performance" />
-      <div className="grid grid-cols-2 gap-3">
-        {stats.map((stat) => (
-          <div key={stat.label} className="flex items-center gap-3 p-3 rounded-lg bg-slate-900/40">
-            <div className={`p-2 rounded-lg ${stat.color}`}>
-              <stat.icon className="w-4 h-4" />
+    <div className="bg-white border border-[#E2DDD2] rounded-xl p-5 shadow-[0_1px_3px_rgba(51,56,49,0.04)] flex flex-col justify-between">
+      <div>
+        <SectionHeader title="Logistics & Dispatch" description="Carrier delivery metrics across transit zones" />
+        <div className="grid grid-cols-2 gap-3 mt-4">
+          {stats.map((stat) => (
+            <div
+              key={stat.label}
+              className="flex items-start gap-3 p-3.5 rounded-lg bg-[#F7F6F0] border border-[#EAE6DC] transition-all hover:bg-[#F2EFE8]"
+            >
+              <div className={`p-2 rounded-lg bg-white border border-[#E2DDD2] shadow-xs ${stat.iconColor} shrink-0 mt-0.5`}>
+                <stat.icon className="w-4 h-4" />
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-medium tracking-wide uppercase text-[#787D74] truncate">{stat.label}</p>
+                <p className="text-base font-semibold text-[#333831] mt-0.5 tracking-tight">{stat.value}</p>
+                <p className="text-[11px] text-[#787D74] mt-0.5">{stat.badge}</p>
+              </div>
             </div>
-            <div>
-              <p className="text-xs text-slate-400">{stat.label}</p>
-              <p className="text-sm font-semibold text-slate-200">{stat.value}</p>
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
+      </div>
+      <div className="mt-4 pt-3 border-t border-[#EDE8DF] flex items-center justify-between text-xs text-[#787D74]">
+        <span>Standard & Express multi-modal</span>
+        <span className="font-medium text-[#7E8F6A]">89.8% On-Time Target</span>
       </div>
     </div>
   );

@@ -2,6 +2,9 @@
 
 import { useState } from 'react';
 import PageHeader from '@/components/ui/PageHeader';
+import { useApiData } from '@/hooks/useApiData';
+import { fetchHealth } from '@/lib/api/analytics';
+import type { HealthResponse } from '@/types/api';
 import InventoryKpiCards from '@/components/inventory/InventoryKpiCards';
 import StockHealthDistribution from '@/components/inventory/StockHealthDistribution';
 import InventoryDistribution from '@/components/inventory/InventoryDistribution';
@@ -12,13 +15,28 @@ import SkuInventoryModal from '@/components/inventory/SkuInventoryModal';
 
 export default function InventoryPage() {
   const [selectedSkuId, setSelectedSkuId] = useState<number | null>(null);
+  const health = useApiData<HealthResponse>(fetchHealth);
+
+  const backendStatus = health.loading
+    ? 'loading'
+    : health.error
+    ? 'disconnected'
+    : 'connected';
+
+  const statusLabel = health.loading
+    ? 'Connecting…'
+    : health.error
+    ? 'Backend Offline'
+    : `SQLite Engine v${health.data?.version ?? '1.0'}`;
 
   return (
-    <div className="space-y-6 pb-12">
+    <div className="space-y-8 max-w-7xl mx-auto pb-12">
       {/* Page Header */}
       <PageHeader
         title="Inventory Management & SCM Intelligence"
-        description="Physical stock monitoring, deterministic SCM priority stratification, replenishment intelligence, and SKU-level inspection"
+        description="Physical stock surveillance, deterministic SCM priority stratification, 2R-S replenishment intelligence, zero-demand anomaly safeguards, and SKU-level inspection across all 750 catalog items."
+        status={backendStatus as 'connected' | 'disconnected' | 'loading'}
+        statusLabel={statusLabel}
       />
 
       {/* Section A: Inventory Overview KPI Ribbon */}

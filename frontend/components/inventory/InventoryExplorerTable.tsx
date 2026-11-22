@@ -98,6 +98,20 @@ const SORT_OPTIONS = [
   { label: 'Catalog Price', field: 'price', dir: 'desc' },
 ] as const;
 
+const PRIORITY_BADGES: Record<string, { label: string; badge: string; icon: React.ComponentType<{ className?: string }> }> = {
+  CRITICAL_EXPEDITE: { label: 'Crit Expedite', badge: 'bg-[#FBF1EC] text-[#9A4B2C] border-[#E8C2B3]', icon: ShieldAlert },
+  REORDER_STANDARD: { label: 'Std Reorder', badge: 'bg-[#F9F5EC] text-[#7A5B30] border-[#E5D7B8]', icon: AlertTriangle },
+  HEALTHY: { label: 'Healthy', badge: 'bg-[#E8EDE4] text-[#526044] border-[#CAD8C5]', icon: CheckCircle2 },
+  OVERSTOCKED: { label: 'Overstocked', badge: 'bg-[#F0F4EE] text-[#4A5D44] border-[#CAD8C5]', icon: Package },
+  ZERO_DEMAND_REVIEW: { label: 'Zero Review', badge: 'bg-[#F4F3F0] text-[#52564E] border-[#D8D4CC]', icon: ClockAlert },
+};
+
+const ABC_BADGES: Record<string, string> = {
+  A: 'bg-[#E8EDE4] text-[#526044] border-[#CAD8C5]',
+  B: 'bg-[#F4F6F1] text-[#7E8F6A] border-[#CAD8C5]',
+  C: 'bg-[#FAF8F5] text-[#787D74] border-[#E2DDD2]',
+};
+
 export default function InventoryExplorerTable({ onSelectSku }: InventoryExplorerTableProps) {
   const [data, setData] = useState<ProductDemandListResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -191,37 +205,39 @@ export default function InventoryExplorerTable({ onSelectSku }: InventoryExplore
   const totalPages = data?.total_pages || Math.ceil((data?.total_count || 750) / pageSize);
 
   return (
-    <div className="bg-slate-900/60 border border-slate-800/80 rounded-xl p-5 shadow-sm space-y-4">
-      <SectionHeader
-        title="Master Inventory & SKU Explorer"
-        action={
-          <span className="text-xs text-slate-400">
-            Showing {data?.items.length || 0} of {data?.total_count || 750} SKUs
-          </span>
-        }
-      />
-      <p className="text-xs text-slate-400 -mt-2">
-        Server-paginated data grid of all 750 physical products with multi-attribute filtering, sorting, SVI rankings, and DOI visibility
-      </p>
+    <div className="bg-white border border-[#E2DDD2] rounded-xl p-6 shadow-[0_1px_3px_rgba(51,56,49,0.04)] space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#EDE8DF]">
+        <SectionHeader
+          title="Master Inventory & SKU Explorer"
+          description="Catalog-wide inventory surveillance across all 750 SKUs, safety thresholds, and SCM priorities"
+          action={
+            <span className="text-xs font-semibold text-[#526044] bg-[#E8EDE4] px-3 py-1 rounded-full border border-[#CAD8C5]">
+              Showing {data?.items.length || 0} of {data?.total_count || 750} SKUs
+            </span>
+          }
+        />
+      </div>
 
-      {/* Toolbar: Search and Reset */}
-      <div className="space-y-3 pt-2">
+      {/* Search & Filter Toolbar */}
+      <div className="space-y-3">
         <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+          {/* Search Box */}
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#787D74] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
-              placeholder="Search by SKU ID, product name, category, or brand..."
-              aria-label="Search master inventory by SKU ID or name"
+              placeholder="Search by SKU name or ID…"
+              aria-label="Search catalog products by name or ID"
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
                 setPage(1);
               }}
-              className="w-full bg-slate-800/80 border border-slate-700/80 rounded-lg pl-9 pr-4 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500"
+              className="w-full bg-[#F7F6F0] border border-[#E2DDD2] rounded-lg pl-9 pr-4 py-2 text-xs text-[#333831] placeholder-[#787D74] focus:outline-hidden focus:border-[#7E8F6A]"
             />
           </div>
 
+          {/* Reset Filters */}
           {(search ||
             selectedCategory ||
             selectedBrand ||
@@ -232,7 +248,7 @@ export default function InventoryExplorerTable({ onSelectSku }: InventoryExplore
             <button
               onClick={handleResetFilters}
               aria-label="Reset all search and filter criteria"
-              className="flex items-center gap-1.5 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs rounded-lg border border-slate-700 transition-colors shrink-0"
+              className="flex items-center gap-1.5 px-3 py-2 bg-[#FAF8F5] hover:bg-[#E8EDE4] text-[#526044] text-xs font-semibold rounded-lg border border-[#E2DDD2] transition-colors shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Reset Filters</span>
@@ -242,7 +258,7 @@ export default function InventoryExplorerTable({ onSelectSku }: InventoryExplore
 
         {/* Filters Grid */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 text-xs">
-          {/* Category */}
+          {/* Category Filter */}
           <select
             value={selectedCategory}
             aria-label="Filter by Sport Category"
@@ -250,16 +266,16 @@ export default function InventoryExplorerTable({ onSelectSku }: InventoryExplore
               setSelectedCategory(e.target.value);
               setPage(1);
             }}
-            className="bg-slate-800/80 border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-blue-500"
+            className="bg-[#F7F6F0] border border-[#E2DDD2] rounded-lg px-2.5 py-1.5 text-[#333831] focus:outline-hidden focus:border-[#7E8F6A]"
           >
-            {CATEGORIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
+            {CATEGORIES.map((cat) => (
+              <option key={cat} value={cat}>
+                {cat}
               </option>
             ))}
           </select>
 
-          {/* Brand */}
+          {/* Brand Filter */}
           <select
             value={selectedBrand}
             aria-label="Filter by Brand"
@@ -267,7 +283,7 @@ export default function InventoryExplorerTable({ onSelectSku }: InventoryExplore
               setSelectedBrand(e.target.value);
               setPage(1);
             }}
-            className="bg-slate-800/80 border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-blue-500"
+            className="bg-[#F7F6F0] border border-[#E2DDD2] rounded-lg px-2.5 py-1.5 text-[#333831] focus:outline-hidden focus:border-[#7E8F6A]"
           >
             {BRANDS.map((b) => (
               <option key={b} value={b}>
@@ -284,28 +300,11 @@ export default function InventoryExplorerTable({ onSelectSku }: InventoryExplore
               setSelectedPriority(e.target.value);
               setPage(1);
             }}
-            className="bg-slate-800/80 border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-blue-500"
+            className="bg-[#F7F6F0] border border-[#E2DDD2] rounded-lg px-2.5 py-1.5 text-[#333831] focus:outline-hidden focus:border-[#7E8F6A]"
           >
             {SCM_PRIORITIES.map((p) => (
-              <option key={p.label} value={p.value}>
+              <option key={p.value} value={p.value}>
                 {p.label}
-              </option>
-            ))}
-          </select>
-
-          {/* Stock Status */}
-          <select
-            value={selectedStockStatus}
-            aria-label="Filter by Stock Status"
-            onChange={(e) => {
-              setSelectedStockStatus(e.target.value);
-              setPage(1);
-            }}
-            className="bg-slate-800/80 border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-blue-500"
-          >
-            {STOCK_STATUS_OPTIONS.map((s) => (
-              <option key={s.label} value={s.value}>
-                {s.label}
               </option>
             ))}
           </select>
@@ -318,28 +317,45 @@ export default function InventoryExplorerTable({ onSelectSku }: InventoryExplore
               setSelectedDemandTier(e.target.value);
               setPage(1);
             }}
-            className="bg-slate-800/80 border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-blue-500"
+            className="bg-[#F7F6F0] border border-[#E2DDD2] rounded-lg px-2.5 py-1.5 text-[#333831] focus:outline-hidden focus:border-[#7E8F6A]"
           >
-            {DEMAND_TIERS.map((d) => (
-              <option key={d.label} value={d.value}>
-                {d.label}
+            {DEMAND_TIERS.map((t) => (
+              <option key={t.value} value={t.value}>
+                {t.label}
               </option>
             ))}
           </select>
 
-          {/* ABC Tier */}
+          {/* ABC Class */}
           <select
             value={selectedAbcTier}
-            aria-label="Filter by ABC Tier"
+            aria-label="Filter by ABC Class"
             onChange={(e) => {
               setSelectedAbcTier(e.target.value);
               setPage(1);
             }}
-            className="bg-slate-800/80 border border-slate-700/80 rounded-lg px-2.5 py-1.5 text-slate-200 focus:outline-none focus:border-blue-500"
+            className="bg-[#F7F6F0] border border-[#E2DDD2] rounded-lg px-2.5 py-1.5 text-[#333831] focus:outline-hidden focus:border-[#7E8F6A]"
           >
-            {ABC_TIERS.map((a) => (
-              <option key={a.label} value={a.value}>
-                {a.label}
+            {ABC_TIERS.map((abc) => (
+              <option key={abc.value} value={abc.value}>
+                {abc.label}
+              </option>
+            ))}
+          </select>
+
+          {/* Stock Status */}
+          <select
+            value={selectedStockStatus}
+            aria-label="Filter by Stock Status"
+            onChange={(e) => {
+              setSelectedStockStatus(e.target.value);
+              setPage(1);
+            }}
+            className="bg-[#F7F6F0] border border-[#E2DDD2] rounded-lg px-2.5 py-1.5 text-[#333831] focus:outline-hidden focus:border-[#7E8F6A]"
+          >
+            {STOCK_STATUS_OPTIONS.map((st) => (
+              <option key={st.value} value={st.value}>
+                {st.label}
               </option>
             ))}
           </select>
@@ -347,210 +363,178 @@ export default function InventoryExplorerTable({ onSelectSku }: InventoryExplore
       </div>
 
       {/* Table Container */}
-      <div className="overflow-x-auto rounded-lg border border-slate-800">
+      <div className="overflow-x-auto">
         <table className="w-full text-left text-xs">
-          <thead className="bg-slate-800/70 text-slate-400 border-b border-slate-700/80">
+          <thead className="bg-[#FAF8F5] text-[#787D74] border-b border-[#E2DDD2]">
             <tr>
-              <th
-                onClick={() => handleSortToggle('product_id')}
-                className="py-2.5 px-3 cursor-pointer hover:text-slate-200 transition-colors"
-              >
-                <div className="flex items-center gap-1">
-                  <span>SKU / Product</span>
-                  <ArrowUpDown className="w-3 h-3 text-slate-500" />
-                </div>
-              </th>
-              <th className="py-2.5 px-3">Category</th>
-              <th className="py-2.5 px-3">Brand</th>
+              <th className="py-3 px-3 font-semibold uppercase tracking-wider">SKU / Product</th>
+              <th className="py-3 px-3 font-semibold uppercase tracking-wider">Category</th>
+              <th className="py-3 px-3 font-semibold uppercase tracking-wider">Brand</th>
               <th
                 onClick={() => handleSortToggle('stock')}
-                className="py-2.5 px-3 text-right cursor-pointer hover:text-slate-200 transition-colors"
+                className="py-3 px-3 text-right cursor-pointer hover:text-[#333831] transition-colors"
               >
-                <div className="flex items-center justify-end gap-1">
-                  <span>Current Stock</span>
-                  <ArrowUpDown className="w-3 h-3 text-slate-500" />
+                <div className="flex items-center justify-end gap-1 font-semibold uppercase tracking-wider">
+                  <span>Stock</span>
+                  <ArrowUpDown className="w-3 h-3 text-[#787D74]" />
                 </div>
               </th>
-              <th className="py-2.5 px-3 text-right">Reorder Point</th>
+              <th className="py-3 px-3 text-right font-semibold uppercase tracking-wider">Reorder Point</th>
               <th
-                onClick={() => handleSortToggle('units')}
-                className="py-2.5 px-3 text-right cursor-pointer hover:text-slate-200 transition-colors"
+                onClick={() => handleSortToggle('replenishment')}
+                className="py-3 px-3 text-right cursor-pointer hover:text-[#333831] transition-colors"
               >
-                <div className="flex items-center justify-end gap-1">
-                  <span>Units Sold</span>
-                  <ArrowUpDown className="w-3 h-3 text-slate-500" />
+                <div className="flex items-center justify-end gap-1 font-semibold uppercase tracking-wider">
+                  <span>Replenish (2R-S)</span>
+                  <ArrowUpDown className="w-3 h-3 text-[#787D74]" />
                 </div>
               </th>
-              <th className="py-2.5 px-3 text-center">SCM Priority</th>
-              <th className="py-2.5 px-3 text-center">ABC Class</th>
               <th
                 onClick={() => handleSortToggle('svi')}
-                className="py-2.5 px-3 text-right cursor-pointer hover:text-slate-200 transition-colors"
-                title="Stockout Vulnerability Index (0.0=safe, 1.0=deficit/stockout)"
+                className="py-3 px-3 text-right cursor-pointer hover:text-[#333831] transition-colors"
               >
-                <div className="flex items-center justify-end gap-1">
+                <div className="flex items-center justify-end gap-1 font-semibold uppercase tracking-wider">
                   <span>SVI</span>
-                  <ArrowUpDown className="w-3 h-3 text-slate-500" />
+                  <ArrowUpDown className="w-3 h-3 text-[#787D74]" />
                 </div>
               </th>
-              <th className="py-2.5 px-3 text-right" title="Days of Inventory Supply">
-                DOI
-              </th>
-              <th className="py-2.5 px-3 text-center">Action</th>
+              <th className="py-3 px-3 text-center font-semibold uppercase tracking-wider">Priority</th>
+              <th className="py-3 px-3 text-center font-semibold uppercase tracking-wider">ABC</th>
+              <th className="py-3 px-3 text-center font-semibold uppercase tracking-wider">Demand</th>
+              <th className="py-3 px-3 text-center font-semibold uppercase tracking-wider">Action</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-800/60 bg-slate-900/30">
+          <tbody className="divide-y divide-[#EDE8DF]">
             {loading ? (
               <tr>
                 <td colSpan={11} className="py-8 text-center px-4">
-                  <LoadingSkeleton rows={5} />
+                  <LoadingSkeleton rows={6} />
                 </td>
               </tr>
             ) : error ? (
               <tr>
-                <td colSpan={11} className="py-8 text-center text-rose-400">
+                <td colSpan={11} className="py-8 text-center text-[#C88E72]">
                   {error}
                 </td>
               </tr>
             ) : !data || data.items.length === 0 ? (
               <tr>
-                <td colSpan={11} className="py-12 text-center text-slate-400">
-                  <EmptyState message="No matching inventory products found. Adjust your filters or search terms." />
+                <td colSpan={11} className="py-12 text-center text-[#787D74]">
+                  <EmptyState title="No SKUs Found" description="Adjust your filters to view catalog items." />
                 </td>
               </tr>
             ) : (
-              data.items.map((item) => {
-                const isCrit = item.replenishment_priority === 'CRITICAL_EXPEDITE';
-                const isReorder = item.replenishment_priority === 'REORDER_STANDARD';
-                const isOver = item.replenishment_priority === 'OVERSTOCKED';
-                const isHealthy = item.replenishment_priority === 'HEALTHY';
-
-                const priorityBadgeClass = isCrit
-                  ? 'bg-rose-500/10 text-rose-300 border-rose-500/30'
-                  : isReorder
-                  ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
-                  : isHealthy
-                  ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30'
-                  : isOver
-                  ? 'bg-purple-500/10 text-purple-300 border-purple-500/30'
-                  : 'bg-slate-800 text-slate-300 border-slate-700';
+              data.items.map((prod) => {
+                const prio = PRIORITY_BADGES[prod.replenishment_priority] || PRIORITY_BADGES.HEALTHY;
+                const PrioIcon = prio.icon;
 
                 return (
                   <tr
-                    key={item.product_id}
-                    onClick={() => onSelectSku(item.product_id)}
+                    key={prod.product_id}
+                    onClick={() => onSelectSku(prod.product_id)}
                     tabIndex={0}
                     role="button"
-                    aria-label={`View dossier for ${item.product_name}`}
+                    aria-label={`View dossier for ${prod.product_name}`}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
-                        onSelectSku(item.product_id);
+                        onSelectSku(prod.product_id);
                       }
                     }}
-                    className="hover:bg-slate-800/50 cursor-pointer transition-colors group focus:outline-none focus:bg-slate-800/70"
+                    className="hover:bg-[#F7F6F0]/80 cursor-pointer transition-colors group focus:outline-hidden focus:bg-[#F7F6F0]"
                   >
-                    {/* SKU / Name */}
-                    <td className="py-2.5 px-3">
-                      <div className="font-medium text-slate-200 group-hover:text-blue-400 transition-colors">
-                        {item.product_name}
+                    {/* SKU Name */}
+                    <td className="py-3 px-3">
+                      <div className="font-semibold text-[#333831] group-hover:text-[#526044] transition-colors">
+                        {prod.product_name}
                       </div>
-                      <span className="font-mono text-[10px] text-slate-500">
-                        SKU: {item.product_id}
+                      <span className="font-mono text-[10px] text-[#787D74]">
+                        ID: #{prod.product_id}
                       </span>
                     </td>
 
                     {/* Category */}
-                    <td className="py-2.5 px-3 text-slate-300">{item.sport_category}</td>
+                    <td className="py-3 px-3 text-[#526044] font-medium">{prod.sport_category}</td>
 
                     {/* Brand */}
-                    <td className="py-2.5 px-3 text-slate-300">{item.brand}</td>
+                    <td className="py-3 px-3 text-[#787D74]">{prod.brand}</td>
 
                     {/* Stock */}
-                    <td className="py-2.5 px-3 text-right">
+                    <td className="py-3 px-3 text-right">
                       <span
-                        className={`font-semibold ${
-                          item.is_low_stock ? 'text-rose-400' : 'text-slate-200'
+                        className={`font-semibold tabular-nums ${
+                          prod.is_low_stock ? 'text-[#C88E72]' : 'text-[#333831]'
                         }`}
                       >
-                        {formatNumber(item.current_stock)}
+                        {formatNumber(prod.current_stock)}
                       </span>
-                      {item.is_low_stock && (
-                        <span className="block text-[10px] text-rose-400 font-mono">
-                          Gap: +{item.stock_gap}
-                        </span>
+                      {prod.is_low_stock && (
+                        <p className="text-[9px] text-[#C88E72] font-medium">Low Stock</p>
                       )}
                     </td>
 
-                    {/* Reorder Level */}
-                    <td className="py-2.5 px-3 text-right text-slate-400">
-                      {item.reorder_level}
+                    {/* Reorder Point */}
+                    <td className="py-3 px-3 text-right text-[#787D74] tabular-nums">
+                      {prod.reorder_level}
                     </td>
 
-                    {/* Units Sold */}
-                    <td className="py-2.5 px-3 text-right font-medium text-slate-200">
-                      {item.total_units_sold}
-                    </td>
-
-                    {/* SCM Priority */}
-                    <td className="py-2.5 px-3 text-center">
+                    {/* Replenish */}
+                    <td className="py-3 px-3 text-right">
                       <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-medium border ${priorityBadgeClass}`}
-                      >
-                        {item.replenishment_priority.replace('_', ' ')}
-                      </span>
-                    </td>
-
-                    {/* ABC Class */}
-                    <td className="py-2.5 px-3 text-center">
-                      <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
-                          item.abc_classification === 'A'
-                            ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
-                            : item.abc_classification === 'B'
-                            ? 'bg-blue-500/10 text-blue-400 border-blue-500/30'
-                            : 'bg-amber-500/10 text-amber-400 border-amber-500/30'
+                        className={`tabular-nums ${
+                          prod.required_replenishment_units > 0
+                            ? 'font-bold text-[#526044]'
+                            : 'text-[#787D74]'
                         }`}
                       >
-                        {item.abc_classification}
+                        {prod.required_replenishment_units > 0
+                          ? `+${prod.required_replenishment_units}`
+                          : '—'}
                       </span>
                     </td>
 
                     {/* SVI */}
-                    <td className="py-2.5 px-3 text-right font-mono text-[11px]">
+                    <td className="py-3 px-3 text-right font-mono text-[11px] text-[#787D74]">
+                      {prod.stockout_vulnerability_index.toFixed(3)}
+                    </td>
+
+                    {/* Priority */}
+                    <td className="py-3 px-3 text-center">
                       <span
-                        className={
-                          item.stockout_vulnerability_index >= 0.5
-                            ? 'text-rose-400 font-bold'
-                            : item.stockout_vulnerability_index > 0
-                            ? 'text-amber-400'
-                            : 'text-slate-400'
-                        }
+                        className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold border ${prio.badge}`}
                       >
-                        {item.stockout_vulnerability_index.toFixed(2)}
+                        <PrioIcon className="w-3 h-3" />
+                        {prio.label}
                       </span>
                     </td>
 
-                    {/* DOI */}
-                    <td className="py-2.5 px-3 text-right text-[11px] text-slate-300">
-                      {item.days_of_inventory_supply !== null ? (
-                        <span>{item.days_of_inventory_supply.toFixed(0)}d</span>
-                      ) : (
-                        <span className="text-[10px] text-slate-500 font-mono">
-                          N/A (Zero Demand)
-                        </span>
-                      )}
+                    {/* ABC */}
+                    <td className="py-3 px-3 text-center">
+                      <span
+                        className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                          ABC_BADGES[prod.abc_classification] || ABC_BADGES.C
+                        }`}
+                      >
+                        {prod.abc_classification}
+                      </span>
+                    </td>
+
+                    {/* Demand Tier */}
+                    <td className="py-3 px-3 text-center">
+                      <span className="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#F7F6F0] text-[#787D74] border border-[#E2DDD2]">
+                        {prod.demand_tier}
+                      </span>
                     </td>
 
                     {/* Action */}
-                    <td className="py-2.5 px-3 text-center">
+                    <td className="py-3 px-3 text-center">
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          onSelectSku(item.product_id);
+                          onSelectSku(prod.product_id);
                         }}
-                        aria-label={`View dossier for ${item.product_name}`}
-                        className="p-1 rounded bg-slate-800 hover:bg-blue-600 text-slate-300 hover:text-white transition-colors"
+                        aria-label={`View dossier for ${prod.product_name}`}
+                        className="p-1.5 rounded-md hover:bg-[#E8EDE4] text-[#787D74] hover:text-[#526044] transition-colors"
                         title="View SKU Dossier"
                       >
                         <Eye className="w-3.5 h-3.5" />
@@ -564,40 +548,40 @@ export default function InventoryExplorerTable({ onSelectSku }: InventoryExplore
         </table>
       </div>
 
-      {/* Pagination Controls */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2 text-xs text-slate-400">
-        <div>
-          Showing page <span className="font-semibold text-slate-200">{page}</span> of{' '}
-          <span className="font-semibold text-slate-200">{totalPages}</span> (
-          {data?.total_count || 750} total records)
+      {/* Pagination Footer */}
+      {data && (data.total_pages ?? 1) > 1 && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-5 mt-4 border-t border-[#EDE8DF] text-xs text-[#787D74]">
+          <div>
+            Showing Page <span className="font-semibold text-[#333831]">{data.page ?? 1}</span> of{' '}
+            <span className="font-semibold text-[#333831]">{data.total_pages ?? 1}</span> (
+            {formatNumber(data.total_count)} total SKUs)
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={page === 1 || loading}
+              className="flex items-center gap-1 px-3 py-1.5 bg-white hover:bg-[#F7F6F0] disabled:opacity-40 text-[#787D74] hover:text-[#333831] rounded-lg border border-[#E2DDD2] transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              <span>Previous</span>
+            </button>
+
+            <span className="px-3 py-1 font-semibold text-[#333831] bg-[#F7F6F0] border border-[#EAE6DC] rounded-lg">
+              {page} / {data.total_pages ?? 1}
+            </span>
+
+            <button
+              onClick={() => setPage((p) => Math.min(data.total_pages ?? 1, p + 1))}
+              disabled={page >= (data.total_pages ?? 1) || loading}
+              className="flex items-center gap-1 px-3 py-1.5 bg-white hover:bg-[#F7F6F0] disabled:opacity-40 text-[#787D74] hover:text-[#333831] rounded-lg border border-[#E2DDD2] transition-colors"
+            >
+              <span>Next</span>
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
-
-        <div className="flex items-center gap-1.5">
-          <button
-            onClick={() => setPage((prev) => Math.max(1, prev - 1))}
-            disabled={page <= 1 || loading}
-            aria-label="Previous Page"
-            className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-          >
-            <ChevronLeft className="w-3.5 h-3.5" />
-            <span>Prev</span>
-          </button>
-
-          <span className="px-2 font-mono text-slate-300">
-            {page} / {totalPages}
-          </span>
-
-          <button
-            onClick={() => setPage((prev) => Math.min(totalPages, prev + 1))}
-            disabled={page >= totalPages || loading}
-            aria-label="Next Page"
-            className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-          >
-            <span>Next</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </div>
+      )}
     </div>
   );
 }

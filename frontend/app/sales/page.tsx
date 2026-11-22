@@ -24,14 +24,14 @@ export default function SalesPage() {
     ? 'Connecting…'
     : health.error
     ? 'Backend Offline'
-    : `API v${health.data?.version ?? ''}`;
+    : `SQLite Engine v${health.data?.version ?? '1.0'}`;
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
+    <div className="space-y-8 max-w-7xl mx-auto">
+      {/* Editorial Header */}
       <PageHeader
-        title="Sales Analytics"
-        description="Commercial sales trajectory, monthly demand velocity, category & brand benchmarks, payment channels, and product catalog performance. Historical observation window: January 1 – August 31, 2026 (243 calendar days)."
+        title="Commercial Sales & Demand Velocity"
+        description="Detailed transaction analytics, monthly revenue progression, 15-category benchmarks, brand market share, and multi-channel payment distribution across Decathlon Sports India."
         status={backendStatus as 'connected' | 'disconnected' | 'loading'}
         statusLabel={statusLabel}
       />

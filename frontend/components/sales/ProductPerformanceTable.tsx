@@ -70,175 +70,239 @@ export default function ProductPerformanceTable() {
   };
 
   return (
-    <div className="bg-slate-800/60 border border-slate-700/50 rounded-xl p-5">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
-        <div>
-          <SectionHeader title="Product Performance Explorer" />
-          <p className="text-xs text-slate-500">
-            Interactive catalog ranking across revenue, volume, and customer order frequency.
-          </p>
-        </div>
+    <div className="bg-white border border-[#E2DDD2] rounded-xl p-6 shadow-[0_1px_3px_rgba(51,56,49,0.04)]">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-[#EDE8DF]">
+        <SectionHeader 
+          title="Product Performance Explorer" 
+          description="Interactive catalog ranking across revenue, volume, and customer order frequency" 
+        />
 
         {/* Sort by Metric Pills */}
-        <div className="flex items-center gap-1.5 bg-slate-900/60 p-1 rounded-lg border border-slate-800 self-start md:self-auto">
-          <span className="text-[11px] text-slate-400 font-medium px-2 flex items-center gap-1">
-            <ArrowUpDown className="w-3 h-3" /> Sort:
+        <div className="flex items-center gap-1.5 bg-[#F7F6F0] p-1 rounded-lg border border-[#EAE6DC] self-start md:self-auto">
+          <span className="text-[11px] text-[#787D74] font-medium px-2 flex items-center gap-1">
+            <ArrowUpDown className="w-3 h-3 text-[#7E8F6A]" /> Sort:
           </span>
           <button
             onClick={() => handleSortChange('revenue')}
-            className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
-              sortBy === 'revenue' ? 'bg-blue-600 text-white' : 'text-slate-400 hover:text-slate-200'
+            className={`px-3 py-1 rounded-md text-xs font-semibold transition-all ${
+              sortBy === 'revenue' 
+                ? 'bg-[#526044] text-white shadow-xs' 
+                : 'text-[#787D74] hover:text-[#333831] hover:bg-white/60'
             }`}
           >
             Revenue
           </button>
           <button
             onClick={() => handleSortChange('quantity')}
-            className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
-              sortBy === 'quantity' ? 'bg-emerald-600 text-white' : 'text-slate-400 hover:text-slate-200'
+            className={`px-3 py-1 rounded-md text-xs font-semibold transition-all ${
+              sortBy === 'quantity' 
+                ? 'bg-[#526044] text-white shadow-xs' 
+                : 'text-[#787D74] hover:text-[#333831] hover:bg-white/60'
             }`}
           >
-            Units Sold
+            Quantity
           </button>
           <button
             onClick={() => handleSortChange('orders')}
-            className={`px-2.5 py-1 rounded text-xs font-medium transition-colors ${
-              sortBy === 'orders' ? 'bg-purple-600 text-white' : 'text-slate-400 hover:text-slate-200'
+            className={`px-3 py-1 rounded-md text-xs font-semibold transition-all ${
+              sortBy === 'orders' 
+                ? 'bg-[#526044] text-white shadow-xs' 
+                : 'text-[#787D74] hover:text-[#333831] hover:bg-white/60'
             }`}
           >
-            Order Count
+            Orders
           </button>
         </div>
       </div>
 
-      {/* Filter and Search Bar */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4 p-3 bg-slate-900/40 rounded-lg border border-slate-800/80">
-        <div className="relative">
-          <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+      {/* Search and Filters Toolbar */}
+      <div className="flex flex-col sm:flex-row gap-3 my-5">
+        <div className="relative flex-1">
+          <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-[#787D74]" />
           <input
             type="text"
-            placeholder="Search product name..."
+            placeholder="Search by SKU name or specification…"
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
               setCurrentPage(1);
             }}
-            className="w-full bg-slate-800/80 border border-slate-700/60 rounded-md pl-9 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-blue-500 transition-colors"
+            className="w-full pl-10 pr-4 py-2 bg-[#F7F6F0] border border-[#E2DDD2] rounded-lg text-sm text-[#333831] placeholder-[#787D74] focus:outline-hidden focus:border-[#7E8F6A] focus:ring-1 focus:ring-[#7E8F6A] transition-colors"
           />
         </div>
 
-        <div className="relative">
-          <Filter className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5" />
-          <select
-            value={category}
-            onChange={(e) => {
-              setCategory(e.target.value);
-              setCurrentPage(1);
-            }}
-            className="w-full bg-slate-800/80 border border-slate-700/60 rounded-md pl-8 pr-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-blue-500 transition-colors"
-          >
-            {CATEGORIES.map((c) => (
-              <option key={c} value={c} className="bg-slate-900 text-slate-200">
-                {c}
-              </option>
-            ))}
-          </select>
-        </div>
+        <div className="flex gap-2.5">
+          <div className="relative">
+            <select
+              value={category}
+              onChange={(e) => {
+                setCategory(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="appearance-none pl-3.5 pr-8 py-2 bg-[#F7F6F0] border border-[#E2DDD2] rounded-lg text-xs font-medium text-[#333831] focus:outline-hidden focus:border-[#7E8F6A] cursor-pointer"
+            >
+              {CATEGORIES.map((c) => (
+                <option key={c} value={c} className="bg-white text-[#333831]">
+                  {c}
+                </option>
+              ))}
+            </select>
+            <Filter className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-[#787D74] pointer-events-none" />
+          </div>
 
-        <div>
-          <select
-            value={brand}
-            onChange={(e) => {
-              setBrand(e.target.value);
-              setCurrentPage(1);
-            }}
-            className="w-full bg-slate-800/80 border border-slate-700/60 rounded-md px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-blue-500 transition-colors"
-          >
-            {BRANDS.map((b) => (
-              <option key={b} value={b} className="bg-slate-900 text-slate-200">
-                {b}
-              </option>
-            ))}
-          </select>
+          <div className="relative">
+            <select
+              value={brand}
+              onChange={(e) => {
+                setBrand(e.target.value);
+                setCurrentPage(1);
+              }}
+              className="appearance-none pl-3.5 pr-8 py-2 bg-[#F7F6F0] border border-[#E2DDD2] rounded-lg text-xs font-medium text-[#333831] focus:outline-hidden focus:border-[#7E8F6A] cursor-pointer"
+            >
+              {BRANDS.map((b) => (
+                <option key={b} value={b} className="bg-white text-[#333831]">
+                  {b}
+                </option>
+              ))}
+            </select>
+            <Filter className="w-3.5 h-3.5 absolute right-2.5 top-1/2 -translate-y-1/2 text-[#787D74] pointer-events-none" />
+          </div>
         </div>
       </div>
 
       {/* Table Content */}
       {loading ? (
-        <LoadingSkeleton rows={6} />
+        <LoadingSkeleton rows={10} />
       ) : error ? (
         <ErrorState message={error} onRetry={refetch} />
-      ) : paginatedProducts.length === 0 ? (
+      ) : filteredProducts.length === 0 ? (
         <EmptyState
-          message="No products match the selected search, category, or brand filters."
-          icon={<PackageSearch className="w-8 h-8 text-slate-600 mb-2" />}
+          icon={PackageSearch}
+          title="No Products Match Filter"
+          description="Adjust your search term, sport category, or brand filter to view matching catalog records."
         />
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-xs sm:text-sm">
+          <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-slate-700/60 text-slate-400">
-                <th className="text-left py-2.5 px-3 text-xs font-semibold uppercase tracking-wider w-12">Rank</th>
-                <th className="text-left py-2.5 px-3 text-xs font-semibold uppercase tracking-wider">Product Name</th>
-                <th className="text-left py-2.5 px-3 text-xs font-semibold uppercase tracking-wider hidden md:table-cell">Category</th>
-                <th className="text-left py-2.5 px-3 text-xs font-semibold uppercase tracking-wider hidden lg:table-cell">Brand</th>
-                <th className="text-right py-2.5 px-3 text-xs font-semibold uppercase tracking-wider">Unit Price</th>
-                <th className="text-right py-2.5 px-3 text-xs font-semibold uppercase tracking-wider">Orders</th>
-                <th className="text-right py-2.5 px-3 text-xs font-semibold uppercase tracking-wider">Units Sold</th>
-                <th className="text-right py-2.5 px-3 text-xs font-semibold uppercase tracking-wider">Gross Revenue</th>
+              <tr className="border-b border-[#E2DDD2] bg-[#FAF8F5]">
+                <th className="text-left py-3 px-3.5 text-[11px] font-semibold text-[#787D74] uppercase tracking-wider w-12">
+                  #
+                </th>
+                <th className="text-left py-3 px-3.5 text-[11px] font-semibold text-[#787D74] uppercase tracking-wider">
+                  Product Details
+                </th>
+                <th className="text-left py-3 px-3.5 text-[11px] font-semibold text-[#787D74] uppercase tracking-wider hidden md:table-cell">
+                  Category
+                </th>
+                <th className="text-left py-3 px-3.5 text-[11px] font-semibold text-[#787D74] uppercase tracking-wider hidden lg:table-cell">
+                  Brand
+                </th>
+                <th className="text-right py-3 px-3.5 text-[11px] font-semibold text-[#787D74] uppercase tracking-wider">
+                  Gross Revenue
+                </th>
+                <th className="text-right py-3 px-3.5 text-[11px] font-semibold text-[#787D74] uppercase tracking-wider">
+                  Units Sold
+                </th>
+                <th className="text-right py-3 px-3.5 text-[11px] font-semibold text-[#787D74] uppercase tracking-wider hidden sm:table-cell">
+                  Orders
+                </th>
+                <th className="text-right py-3 px-3.5 text-[11px] font-semibold text-[#787D74] uppercase tracking-wider hidden sm:table-cell">
+                  AOV
+                </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="divide-y divide-[#EDE8DF]">
               {paginatedProducts.map((p, idx) => {
-                const globalRank = (currentPage - 1) * pageSize + idx + 1;
+                const rank = (currentPage - 1) * pageSize + idx + 1;
+                const aov = p.orders_count > 0 ? p.gross_revenue / p.orders_count : 0;
                 return (
                   <tr
                     key={p.product_id}
-                    className="border-b border-slate-800/40 hover:bg-slate-700/20 transition-colors"
+                    className="hover:bg-[#F7F6F0]/80 transition-colors group"
                   >
-                    <td className="py-2.5 px-3 text-slate-500 font-mono text-xs">#{globalRank}</td>
-                    <td className="py-2.5 px-3 text-slate-200 font-medium">
-                      {truncate(p.product_name, 35)}
+                    <td className="py-3 px-3.5 text-xs text-[#787D74] font-medium">
+                      <span className={`inline-flex items-center justify-center w-6 h-6 rounded-md text-xs font-semibold ${
+                        rank <= 3 ? 'bg-[#E8EDE4] text-[#526044] border border-[#CAD8C5]' : 'text-[#787D74]'
+                      }`}>
+                        {rank}
+                      </span>
                     </td>
-                    <td className="py-2.5 px-3 text-slate-400 hidden md:table-cell">{p.sport_category}</td>
-                    <td className="py-2.5 px-3 text-slate-400 hidden lg:table-cell">{p.brand}</td>
-                    <td className="py-2.5 px-3 text-right text-slate-300 font-mono">{formatCurrency(p.unit_price)}</td>
-                    <td className="py-2.5 px-3 text-right text-slate-300 font-semibold">{formatNumber(p.orders_count)}</td>
-                    <td className="py-2.5 px-3 text-right text-slate-300 font-semibold">{formatNumber(p.quantity_sold)}</td>
-                    <td className="py-2.5 px-3 text-right text-emerald-400 font-semibold font-mono">
+                    <td className="py-3 px-3.5">
+                      <div className="flex flex-col">
+                        <span className="text-[#333831] font-semibold group-hover:text-[#526044] transition-colors">
+                          {p.product_name}
+                        </span>
+                        <span className="text-xs text-[#787D74] font-mono mt-0.5">
+                          SKU #{p.product_id}
+                        </span>
+                      </div>
+                    </td>
+                    <td className="py-3 px-3.5 text-xs text-[#526044] font-medium hidden md:table-cell">
+                      <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#E8EDE4] border border-[#CAD8C5]">
+                        {p.sport_category}
+                      </span>
+                    </td>
+                    <td className="py-3 px-3.5 text-xs text-[#787D74] hidden lg:table-cell">
+                      {p.brand}
+                    </td>
+                    <td className="py-3 px-3.5 text-right text-sm font-semibold text-[#333831] tabular-nums">
                       {formatCurrency(p.gross_revenue)}
+                    </td>
+                    <td className="py-3 px-3.5 text-right text-xs font-semibold text-[#333831] tabular-nums">
+                      {formatNumber(p.quantity_sold)}
+                    </td>
+                    <td className="py-3 px-3.5 text-right text-xs text-[#787D74] hidden sm:table-cell tabular-nums font-medium">
+                      {formatNumber(p.orders_count)}
+                    </td>
+                    <td className="py-3 px-3.5 text-right text-xs text-[#787D74] hidden sm:table-cell tabular-nums font-mono">
+                      {formatCurrency(aov)}
                     </td>
                   </tr>
                 );
               })}
             </tbody>
           </table>
+        </div>
+      )}
 
-          {/* Pagination Controls */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-2 pt-4 mt-2 border-t border-slate-800 text-xs text-slate-400">
-            <span>
-              Showing {(currentPage - 1) * pageSize + 1}–
-              {Math.min(currentPage * pageSize, filteredProducts.length)} of {filteredProducts.length} filtered items
+      {/* Pagination Footer */}
+      {!loading && !error && filteredProducts.length > 0 && (
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-5 mt-4 border-t border-[#EDE8DF] text-xs text-[#787D74]">
+          <div>
+            Showing{' '}
+            <span className="font-semibold text-[#333831]">
+              {(currentPage - 1) * pageSize + 1}
+            </span>{' '}
+            to{' '}
+            <span className="font-semibold text-[#333831]">
+              {Math.min(currentPage * pageSize, filteredProducts.length)}
+            </span>{' '}
+            of{' '}
+            <span className="font-semibold text-[#333831]">
+              {filteredProducts.length}
+            </span>{' '}
+            matching products (from 100 catalog SKUs)
+          </div>
+
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => handlePageChange(currentPage - 1)}
+              disabled={currentPage === 1}
+              className="p-1.5 rounded-lg border border-[#E2DDD2] bg-white text-[#787D74] hover:text-[#333831] hover:bg-[#F7F6F0] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <span className="px-3 py-1 text-xs font-semibold text-[#333831] bg-[#F7F6F0] border border-[#EAE6DC] rounded-lg">
+              Page {currentPage} of {totalPages}
             </span>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => handlePageChange(currentPage - 1)}
-                disabled={currentPage === 1}
-                className="px-2.5 py-1 rounded bg-slate-800 border border-slate-700/70 text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-700 transition-colors flex items-center gap-1"
-              >
-                <ChevronLeft className="w-3.5 h-3.5" /> Prev
-              </button>
-              <span className="px-2 font-mono">
-                {currentPage} / {totalPages}
-              </span>
-              <button
-                onClick={() => handlePageChange(currentPage + 1)}
-                disabled={currentPage === totalPages}
-                className="px-2.5 py-1 rounded bg-slate-800 border border-slate-700/70 text-slate-300 disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-700 transition-colors flex items-center gap-1"
-              >
-                Next <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
+            <button
+              onClick={() => handlePageChange(currentPage + 1)}
+              disabled={currentPage === totalPages}
+              className="p-1.5 rounded-lg border border-[#E2DDD2] bg-white text-[#787D74] hover:text-[#333831] hover:bg-[#F7F6F0] disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
           </div>
         </div>
       )}

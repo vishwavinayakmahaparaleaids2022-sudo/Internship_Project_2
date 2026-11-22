@@ -18,7 +18,16 @@ import SectionHeader from '@/components/ui/SectionHeader';
 import { ChartSkeleton } from '@/components/ui/LoadingSkeleton';
 import ErrorState from '@/components/ui/ErrorState';
 
-const COLORS = ['#3b82f6', '#6366f1', '#8b5cf6', '#a78bfa', '#60a5fa', '#818cf8', '#7c3aed', '#4f46e5'];
+const WARM_CATEGORY_PALETTE = [
+  '#7E8F6A', // Soft Olive
+  '#526044', // Deep Olive
+  '#A5BAA0', // Eucalyptus
+  '#C88E72', // Soft Terracotta
+  '#DCD4C5', // Warm Sand
+  '#96A685', // Sage Green
+  '#B58A63', // Clay
+  '#6F7A65', // Dark Sage
+];
 
 export default function CategoryPerformance() {
   const { data, loading, error, refetch } = useApiData<CategorySalesItem[]>(fetchCategorySales);
@@ -30,42 +39,47 @@ export default function CategoryPerformance() {
   const sorted = [...data].sort((a, b) => b.gross_sales - a.gross_sales);
 
   return (
-    <div className="bg-slate-800/60 border border-slate-700/50 rounded-xl p-5">
-      <SectionHeader title="Category Performance" />
-      <div className="h-64">
+    <div className="bg-white border border-[#E2DDD2] rounded-xl p-6 shadow-[0_1px_3px_rgba(51,56,49,0.04)]">
+      <SectionHeader 
+        title="Category Contribution" 
+        description="Gross revenue volume breakdown across 8 primary sport disciplines" 
+      />
+      <div className="h-64 mt-4">
         <ResponsiveContainer width="100%" height="100%">
-          <BarChart data={sorted} layout="vertical" margin={{ top: 0, right: 10, left: 0, bottom: 0 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#334155" horizontal={false} />
+          <BarChart data={sorted} layout="vertical" margin={{ top: 0, right: 12, left: 4, bottom: 0 }}>
+            <CartesianGrid strokeDasharray="3 3" stroke="#EAE5DB" horizontal={false} />
             <XAxis
               type="number"
               tickFormatter={(v: number) => formatCurrencyCompact(v)}
-              tick={{ fill: '#94a3b8', fontSize: 11 }}
-              axisLine={{ stroke: '#334155' }}
+              tick={{ fill: '#787D74', fontSize: 11 }}
+              axisLine={{ stroke: '#E2DDD2' }}
               tickLine={false}
             />
             <YAxis
               type="category"
               dataKey="category"
-              tick={{ fill: '#94a3b8', fontSize: 11 }}
+              tick={{ fill: '#333831', fontSize: 11, fontWeight: 500 }}
               axisLine={false}
               tickLine={false}
-              width={90}
+              width={100}
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: '#1e293b',
-                border: '1px solid #334155',
+                backgroundColor: '#FFFFFF',
+                border: '1px solid #E2DDD2',
                 borderRadius: '8px',
                 fontSize: '12px',
+                boxShadow: '0 4px 12px rgba(51, 56, 49, 0.08)',
+                color: '#333831',
               }}
               formatter={(value, _name, props) => [
                 `${formatCurrency(Number(value))} (${formatPercent((props.payload as CategorySalesItem).percentage_contribution)})`,
                 'Revenue',
               ]}
             />
-            <Bar dataKey="gross_sales" radius={[0, 4, 4, 0]} maxBarSize={28}>
+            <Bar dataKey="gross_sales" radius={[0, 4, 4, 0]} maxBarSize={22}>
               {sorted.map((_, idx) => (
-                <Cell key={idx} fill={COLORS[idx % COLORS.length]} />
+                <Cell key={idx} fill={WARM_CATEGORY_PALETTE[idx % WARM_CATEGORY_PALETTE.length]} />
               ))}
             </Bar>
           </BarChart>

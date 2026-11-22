@@ -24,11 +24,11 @@ export default function ProductsPage() {
     ? 'Connecting…'
     : health.error
     ? 'Backend Offline'
-    : `API v${health.data?.version ?? ''}`;
+    : `SQLite Engine v${health.data?.version ?? '1.0'}`;
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
+    <div className="space-y-8 max-w-7xl mx-auto">
+      {/* Editorial Header */}
       <PageHeader
         title="Product Catalog & Demand Intelligence"
         description="Comprehensive SKU inventory monitoring, historical demand velocity, ABC Pareto distribution, deterministic SCM replenishment priority matrix, and experimental ML demand classification governance across all 750 Decathlon SKUs."
@@ -36,7 +36,7 @@ export default function ProductsPage() {
         statusLabel={statusLabel}
       />
 
-      {/* 6 KPI Cards Ribbon */}
+      {/* 6 Product KPI Ribbon */}
       <section>
         <ProductKpiCards />
       </section>

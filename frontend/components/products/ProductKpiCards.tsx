@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { Package, Warehouse, IndianRupee, AlertTriangle, RefreshCw, EyeOff } from 'lucide-react';
-import { formatCurrency, formatCurrencyCompact, formatNumber } from '@/lib/utils/formatting';
+import { formatCurrency, formatNumber } from '@/lib/utils/formatting';
 import { fetchOverviewKPIs, fetchInventoryOverview } from '@/lib/api/analytics';
 import { fetchInventoryRiskOverview, fetchZeroDemandAnalysis } from '@/lib/api/demand';
 import KPICard from '@/components/dashboard/KPICard';
@@ -81,46 +81,46 @@ export default function ProductKpiCards() {
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
       <KPICard
-        label="Total SKUs"
+        label="Catalog SKUs"
         value={formatNumber(data.totalSkus)}
         icon={Package}
         context="15 sport disciplines"
-        iconColor="text-blue-400"
+        iconColor="text-[#526044]"
       />
       <KPICard
         label="Total Stock"
         value={formatNumber(data.totalStockUnits)}
         icon={Warehouse}
         context="Physical units on hand"
-        iconColor="text-cyan-400"
+        iconColor="text-[#7E8F6A]"
       />
       <KPICard
         label="Gross Revenue"
         value={formatCurrency(data.catalogGrossSales)}
         icon={IndianRupee}
-        context="Catalog Gross Sales"
-        iconColor="text-emerald-400"
+        context="Realized sales volume"
+        iconColor="text-[#526044]"
       />
       <KPICard
-        label="Low-Stock SKUs"
-        value={`${formatNumber(data.lowStockSkus)} (${data.lowStockPct.toFixed(1)}%)`}
+        label="Low Stock SKUs"
+        value={formatNumber(data.lowStockSkus)}
         icon={AlertTriangle}
-        context="Stock below reorder point"
-        iconColor="text-amber-400"
+        context={`${data.lowStockPct.toFixed(1)}% of catalog`}
+        iconColor="text-[#C88E72]"
       />
       <KPICard
-        label="Reorder Needed"
-        value={`${formatNumber(data.reorderRequiredSkus)} SKUs`}
+        label="Reorder Required"
+        value={formatNumber(data.reorderRequiredSkus)}
         icon={RefreshCw}
-        context={`${formatNumber(data.reorderUnitsNeeded)} units required`}
-        iconColor="text-rose-400"
+        context={`${formatNumber(data.reorderUnitsNeeded)} units needed`}
+        iconColor="text-[#B58A63]"
       />
       <KPICard
-        label="Zero-Demand SKUs"
-        value={`${formatNumber(data.zeroDemandSkus)} (${data.zeroDemandPct.toFixed(1)}%)`}
+        label="Zero Demand"
+        value={formatNumber(data.zeroDemandSkus)}
         icon={EyeOff}
-        context={`Retail Exp: ${formatCurrencyCompact(data.zeroDemandRetailExposure)}*`}
-        iconColor="text-purple-400"
+        context={`${data.zeroDemandPct.toFixed(1)}% of catalog`}
+        iconColor="text-[#787D74]"
       />
     </div>
   );

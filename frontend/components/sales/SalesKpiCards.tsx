@@ -38,36 +38,36 @@ export default function SalesKpiCards() {
         label="Gross Revenue"
         value={formatCurrency(data.total_gross_sales)}
         icon={IndianRupee}
-        context={`${data.currency} Gross Sales`}
-        iconColor="text-emerald-400"
+        context={`${data.currency} Invoiced Sales`}
+        iconColor="text-[#526044]"
       />
       <KPICard
         label="Total Orders"
         value={formatNumber(data.total_orders)}
         icon={ShoppingCart}
-        context={`${formatNumber(data.total_customers)} customer transactions`}
-        iconColor="text-blue-400"
+        context={`${formatNumber(data.total_customers)} customer orders`}
+        iconColor="text-[#7E8F6A]"
       />
       <KPICard
         label="Units Sold"
         value={formatNumber(data.total_units_sold)}
         icon={Package}
-        context={`Across ${formatNumber(data.total_products)} catalog SKUs`}
-        iconColor="text-indigo-400"
+        context={`Across ${formatNumber(data.total_products)} active SKUs`}
+        iconColor="text-[#526044]"
       />
       <KPICard
         label="Avg. Order Value"
         value={formatCurrency(data.average_order_value)}
         icon={TrendingUp}
-        context="Gross revenue per order"
-        iconColor="text-violet-400"
+        context="Average basket yield"
+        iconColor="text-[#7E8F6A]"
       />
       <KPICard
         label="Revenue per Unit"
         value={formatCurrency(revPerUnit)}
         icon={Tag}
-        context="Realized yield per physical unit"
-        iconColor="text-amber-400"
+        context="Realized yield per item"
+        iconColor="text-[#C88E72]"
       />
     </div>
   );

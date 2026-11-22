@@ -59,13 +59,6 @@ export default function InventoryKpiCards() {
   if (error) return <ErrorState message={error} onRetry={loadData} />;
   if (!overview || !risk || !valuation) return null;
 
-  // Immediate stock gap: across the 91 low-stock items
-  // Total units: 93,869
-  // Total retail exposure: 611,330,232
-  // Low stock: 91
-  // Replenish requirement: 7,635
-  // Overstocked: 347
-
   const overstockedCount = risk.replenishment_priority_distribution['OVERSTOCKED'] || 347;
   const overstockedPct = (overstockedCount / overview.total_skus) * 100;
   const lowStockPct = (overview.low_stock_sku_count / overview.total_skus) * 100;
@@ -79,7 +72,7 @@ export default function InventoryKpiCards() {
           value={formatNumber(overview.total_stock_units)}
           context={`Across ${overview.total_skus} catalog SKUs (0 stockouts)`}
           icon={Warehouse}
-          iconColor="text-blue-400"
+          iconColor="text-[#526044]"
         />
 
         {/* 2. Retail Inventory Exposure */}
@@ -88,51 +81,55 @@ export default function InventoryKpiCards() {
           value={formatCurrencyCompact(valuation.total_retail_inventory_value)}
           context={formatCurrency(valuation.total_retail_inventory_value)}
           icon={IndianRupee}
-          iconColor="text-indigo-400"
+          iconColor="text-[#526044]"
         />
 
         {/* 3. Low-Stock SKUs */}
         <KPICard
           label="Low-Stock SKUs"
           value={formatNumber(overview.low_stock_sku_count)}
-          context={`${formatPercent(lowStockPct)} of catalog below reorder level`}
+          context={`${formatPercent(lowStockPct)} of catalog below reorder point`}
           icon={AlertTriangle}
-          iconColor="text-amber-400"
+          iconColor="text-[#C88E72]"
         />
 
         {/* 4. Immediate Stock Gap */}
         <KPICard
           label="Immediate Stock Gap"
-          value={`${formatNumber(overview.immediate_stock_gap)} units`}
-          context="Direct deficit below safety reorder thresholds"
+          value={formatNumber(overview.immediate_stock_gap)}
+          context="Units needed to reach reorder threshold"
           icon={ArrowDownToLine}
-          iconColor="text-rose-400"
+          iconColor="text-[#C88E72]"
         />
 
-        {/* 5. Replenishment Requirement */}
+        {/* 5. Replenishment Quantity */}
         <KPICard
           label="Replenishment Mandate"
-          value={formatNumber(overview.total_reorder_units_needed)}
-          context={`Required to reach 2× buffer across ${overview.reorder_required_count} SKUs`}
+          value={formatNumber(risk.total_required_replenishment_units)}
+          context="Standard 2R-S buffer replenishment"
           icon={RefreshCw}
-          iconColor="text-emerald-400"
+          iconColor="text-[#7E8F6A]"
         />
 
         {/* 6. Overstocked SKUs */}
         <KPICard
           label="Overstocked SKUs"
           value={formatNumber(overstockedCount)}
-          context={`${formatPercent(overstockedPct)} of catalog (>180d supply)`}
+          context={`${formatPercent(overstockedPct)} with >180 days coverage`}
           icon={PackageCheck}
-          iconColor="text-purple-400"
+          iconColor="text-[#A5BAA0]"
         />
       </div>
 
-      {/* Disclaimers & Methodology Banner */}
-      <div className="flex items-center gap-2 px-3.5 py-2 bg-slate-900/60 border border-slate-800 rounded-lg text-[11px] text-slate-400">
-        <Info className="w-3.5 h-3.5 text-blue-400 shrink-0" />
-        <span>
-          <strong className="text-slate-300">Methodology Note:</strong> Valuation represents full retail sales exposure (Stock × Selling Price). Wholesale procurement costs are unavailable. Replenishment demand is computed via deterministic client rule <code className="text-slate-300">Q = max(0, 2R − S)</code>.
+      <div className="flex items-center justify-between text-xs text-[#787D74] bg-[#FAF8F5] border border-[#E2DDD2] px-3.5 py-2 rounded-lg">
+        <div className="flex items-center gap-2">
+          <Info className="w-3.5 h-3.5 text-[#526044]" />
+          <span>
+            Physical stock represents ground-truth warehouse inventory verified against SQLite database.
+          </span>
+        </div>
+        <span className="font-semibold text-[#526044] hidden sm:inline">
+          100% Deterministic SCM Rules
         </span>
       </div>
     </div>
