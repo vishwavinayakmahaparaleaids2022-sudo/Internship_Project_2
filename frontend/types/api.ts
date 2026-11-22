@@ -243,6 +243,86 @@ export interface InventoryOverview {
   stock_availability: StockAvailabilitySummary;
 }
 
+export interface CategoryInventoryItem {
+  category: string;
+  total_skus: number;
+  total_stock: number;
+  total_retail_value?: number;
+  low_stock_skus: number;
+  reorder_units_needed: number;
+  average_stock_per_sku: number;
+  stock_percentage?: number;
+  retail_value_percentage?: number;
+}
+
+export interface BrandInventoryItem {
+  brand: string;
+  total_skus: number;
+  total_stock: number;
+  total_retail_value: number;
+  low_stock_skus: number;
+  reorder_units_needed: number;
+  average_stock_per_sku: number;
+  stock_percentage: number;
+  retail_value_percentage: number;
+}
+
+export interface ValuationPriorityItem {
+  priority: string;
+  priority_label: string;
+  sku_count: number;
+  stock_units: number;
+  stock_percentage: number;
+  retail_value: number;
+  retail_value_percentage: number;
+}
+
+export interface ValuationAbcItem {
+  abc_tier: string;
+  sku_count: number;
+  stock_units: number;
+  stock_percentage: number;
+  retail_value: number;
+  retail_value_percentage: number;
+  sales_revenue: number;
+  sales_percentage: number;
+}
+
+export interface InventoryValuationResponse {
+  total_catalog_stock: number;
+  total_retail_inventory_value: number;
+  valuation_type: string;
+  disclaimer: string;
+  by_scm_priority: ValuationPriorityItem[];
+  by_abc_tier: ValuationAbcItem[];
+}
+
+export interface SkuInventoryDetailResponse {
+  product_id: number;
+  product_name: string;
+  sport_category: string;
+  brand: string;
+  price: number;
+  discount_pct: number;
+  rating: number;
+  current_stock: number;
+  reorder_level: number;
+  stock_gap: number;
+  required_replenishment_units: number;
+  is_low_stock: boolean;
+  stockout_vulnerability_index: number;
+  days_of_inventory_supply: number | null;
+  doi_status: string;
+  replenishment_priority: string;
+  demand_tier: string;
+  abc_classification: string;
+  total_units_sold: number;
+  total_gross_revenue: number;
+  units_per_day: number;
+  retail_inventory_value: number;
+  status_reason: string;
+}
+
 // ─── Shipping Overview ───────────────────────────────────
 export interface ShippingOverview {
   total_shipments: number;
@@ -289,6 +369,35 @@ export interface InventoryRiskSummary {
   total_required_replenishment_units: number;
   replenishment_priority_distribution: Record<string, number>;
   stockout_vulnerability_stats: Record<string, number>;
+}
+
+export interface InventoryRiskItem {
+  product_id: number;
+  product_name: string;
+  sport_category: string;
+  brand: string;
+  price: number;
+  current_stock: number;
+  reorder_level: number;
+  is_low_stock: boolean;
+  stock_gap: number;
+  required_replenishment_units: number;
+  stockout_vulnerability_index: number;
+  days_of_inventory_supply: number | null;
+  doi_status: string;
+  replenishment_priority: string;
+  demand_tier: string;
+  abc_classification: string;
+  total_units_sold: number;
+  units_per_day: number;
+}
+
+export interface InventoryRiskListResponse {
+  total_count: number;
+  returned_count: number;
+  offset: number;
+  limit: number | null;
+  items: InventoryRiskItem[];
 }
 
 // ─── Customer Segments ───────────────────────────────────

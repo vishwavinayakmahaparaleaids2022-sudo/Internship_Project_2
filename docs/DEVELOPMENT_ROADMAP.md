@@ -1,8 +1,8 @@
 # Project Implementation Roadmap & Development Milestones
 
 **Project:** Decathlon Sports Retail Analytics & Machine Learning Prediction System  
-**Document Version:** 2.3.0  
-**Status:** Phase 4.4 Complete & Frozen (Customer Intelligence Dashboard — Phase 4.4.1 Audit, Phase 4.4.2 Implementation, Phase 4.4.2.1 Reconciliation, and Phase 4.4.3 Visual & Functional QA Completed & Frozen; 116/116 Backend Tests, Next.js Production Build Passing)  
+**Document Version:** 2.4.0  
+**Status:** Phase 4.5.2 Complete (Inventory Management & SCM Dashboard — Phase 4.5.1 Audit and Phase 4.5.2 Implementation Completed; 122/122 Backend Tests Passing, TypeScript 0 Errors, Next.js Production Build Passing, Awaiting Architect Review)  
 
 ---
 
@@ -243,8 +243,25 @@ To ensure strict software quality, prevent regressions, and guarantee alignment 
 - [x] **Task 4.12t: Technical QA Report (`docs/PHASE_4_4_3_CUSTOMER_INTELLIGENCE_QA_REPORT.md` and screenshot artifacts)**
 - **Exit Gate:** Visual, functional, responsive, and data QA verified and passed. Customer Intelligence frozen. *(Approved)*
 
-#### Phase 4.5: Inventory Management & SCM Dashboard *(Planned)*
-- [ ] **Task 4.13: Inventory Management & SCM Dashboard**
+#### Phase 4.5: Inventory Management & SCM Dashboard
+
+##### Phase 4.5.1: Inventory Management & SCM Feasibility Audit *(Completed)*
+- [x] **Task 4.13a: Inventory Ground Truth & SCM Feasibility Audit (`docs/PHASE_4_5_1_INVENTORY_SCM_FEASIBILITY_AUDIT.md` — 93,869 units, ₹611.33M retail value, 91 low stock, 1,633 stock gap, 7,635 replenishment mandate, 27 zero-demand reorder anomalies identified)**
+- **Exit Gate:** Architectural review & approval from Project Architect. *(Approved)*
+
+##### Phase 4.5.2: Inventory Management & SCM Dashboard Implementation *(Completed)*
+- [x] **Task 4.13b: Backend API Suite (`/api/v1/analytics/inventory/` — overview, category, brands, valuation, low-stock, and single-sku detail; enhanced category distribution with retail valuations)**
+- [x] **Task 4.13c: Automated Backend Unit & Integration Tests (`tests/test_inventory_analytics_api.py` — 6/6 tests, 122/122 project tests passing)**
+- [x] **Task 4.13d: 6 Inventory Overview KPI Ribbon (`InventoryKpiCards.tsx` — 93,869 units, ₹611.33M retail exposure, 91 low-stock, 1,633 gap, 7,635 replenishment, 347 overstocked)**
+- [x] **Task 4.13e: Deterministic SCM Stock Health Priority Distribution (`StockHealthDistribution.tsx` — Recharts Donut + 5 priority cards: Overstocked 347, Zero-Demand Review 238, Healthy 74, Reorder Standard 65, Critical Expedite 26)**
+- [x] **Task 4.13f: Multi-Dimensional Inventory Distribution (`InventoryDistribution.tsx` — Category vs Brand toggle & Stock Units vs Retail Value ₹ toggle horizontal bar chart)**
+- [x] **Task 4.13g: ABC Pareto Inventory Capital Mismatch Analysis (`AbcInventoryAnalysis.tsx` — Highlights Class C holding 55.08% warehouse stock for 5.0% sales)**
+- [x] **Task 4.13h: Operational Replenishment Action Queue (`ReplenishmentActionQueue.tsx` — 91 low-stock SKUs with Critical Expedite vs Standard Reorder tabs, and Zero-Demand Anomaly Safeguard)**
+- [x] **Task 4.13i: Master Inventory Explorer Data Table (`InventoryExplorerTable.tsx` — search, 6 filters, 6 sorts, server pagination, SVI/DOI metrics, keyboard accessible)**
+- [x] **Task 4.13j: Detailed SKU Inventory Inspection Modal (`SkuInventoryModal.tsx` — accessible dossier dialog with Escape key, backdrop dismiss, and body scroll lock)**
+- [x] **Task 4.13k: Assembled Inventory Management Page (`frontend/app/inventory/page.tsx`)**
+- [x] **Task 4.13l: Technical Implementation Report & Multi-Breakpoint Screenshots (`docs/PHASE_4_5_2_INVENTORY_IMPLEMENTATION_REPORT.md` and 4 screenshot artifacts)**
+- **Exit Gate:** 122/122 backend tests passing, TypeScript 0 errors, Next.js build passing. *(Awaiting Architect Review)*
 #### Phase 4.6: Shipping & Logistics Dashboard *(Planned)*
 - [ ] **Task 4.14: Shipping & Logistics Dashboard**
 #### Phase 4.7: Returns Analysis Dashboard *(Planned)*
