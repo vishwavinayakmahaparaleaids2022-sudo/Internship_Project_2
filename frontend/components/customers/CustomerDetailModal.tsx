@@ -55,6 +55,10 @@ export default function CustomerDetailModal({ customerId, onClose }: CustomerDet
   useEffect(() => {
     if (!customerId) return;
 
+    // Lock body scroll while modal is active
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         onClose();
@@ -80,6 +84,7 @@ export default function CustomerDetailModal({ customerId, onClose }: CustomerDet
 
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
+      document.body.style.overflow = originalOverflow;
     };
   }, [customerId, onClose]);
 
@@ -91,6 +96,7 @@ export default function CustomerDetailModal({ customerId, onClose }: CustomerDet
       onClick={onClose}
       role="dialog"
       aria-modal="true"
+      aria-labelledby="customer-modal-title"
     >
       <div
         className="bg-slate-900 border border-slate-700/80 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl p-6 space-y-6 text-slate-100"
@@ -104,7 +110,7 @@ export default function CustomerDetailModal({ customerId, onClose }: CustomerDet
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-lg font-bold text-slate-100">
+                <h3 id="customer-modal-title" className="text-lg font-bold text-slate-100">
                   {data ? data.customer_name : `Customer ${customerId}`}
                 </h3>
                 <span className="text-xs font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">
@@ -122,6 +128,7 @@ export default function CustomerDetailModal({ customerId, onClose }: CustomerDet
           </div>
           <button
             onClick={onClose}
+            aria-label="Close customer dossier"
             className="p-1.5 rounded-lg text-slate-400 hover:text-slate-100 hover:bg-slate-800 transition-colors"
           >
             <X className="w-5 h-5" />

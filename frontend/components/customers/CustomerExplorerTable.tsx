@@ -194,6 +194,7 @@ export default function CustomerExplorerTable() {
             <input
               type="text"
               placeholder="Search by customer name, ID, or city..."
+              aria-label="Search customers by name, ID, or city"
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -212,6 +213,7 @@ export default function CustomerExplorerTable() {
             selectedCategory) && (
             <button
               onClick={handleResetFilters}
+              aria-label="Reset all search and filter criteria"
               className="flex items-center gap-1.5 px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs rounded-lg border border-slate-700 transition-colors shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5" />
@@ -225,6 +227,7 @@ export default function CustomerExplorerTable() {
           {/* City Filter */}
           <select
             value={selectedCity}
+            aria-label="Filter by City"
             onChange={(e) => {
               setSelectedCity(e.target.value);
               setPage(1);
@@ -241,6 +244,7 @@ export default function CustomerExplorerTable() {
           {/* Value Tier Filter */}
           <select
             value={selectedValueTier}
+            aria-label="Filter by Value Tier"
             onChange={(e) => {
               setSelectedValueTier(e.target.value);
               setPage(1);
@@ -257,6 +261,7 @@ export default function CustomerExplorerTable() {
           {/* Catalog Segment Filter */}
           <select
             value={selectedSegment}
+            aria-label="Filter by Customer Segment"
             onChange={(e) => {
               setSelectedSegment(e.target.value);
               setPage(1);
@@ -273,6 +278,7 @@ export default function CustomerExplorerTable() {
           {/* Profile Filter */}
           <select
             value={selectedProfile}
+            aria-label="Filter by Profile"
             onChange={(e) => {
               setSelectedProfile(e.target.value);
               setPage(1);
@@ -289,6 +295,7 @@ export default function CustomerExplorerTable() {
           {/* Sport Category Filter */}
           <select
             value={selectedCategory}
+            aria-label="Filter by Sport Category"
             onChange={(e) => {
               setSelectedCategory(e.target.value);
               setPage(1);
@@ -305,6 +312,7 @@ export default function CustomerExplorerTable() {
           {/* Sort By Dropdown */}
           <select
             value={sortBy}
+            aria-label="Sort customer records"
             onChange={(e) => {
               setSortBy(
                 e.target.value as 'spend' | 'quantity' | 'order_date' | 'recency' | 'customer_id'
@@ -402,7 +410,16 @@ export default function CustomerExplorerTable() {
                   <tr
                     key={c.customer_id}
                     onClick={() => setSelectedCustomerId(c.customer_id)}
-                    className="hover:bg-slate-800/50 cursor-pointer transition-colors group"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedCustomerId(c.customer_id);
+                      }
+                    }}
+                    tabIndex={0}
+                    role="button"
+                    aria-label={`View dossier for ${c.customer_name}`}
+                    className="hover:bg-slate-800/50 cursor-pointer transition-colors group focus:outline-none focus:bg-slate-800/70 focus:ring-1 focus:ring-blue-500/50"
                   >
                     {/* Customer */}
                     <td className="py-2.5 px-3">
@@ -483,6 +500,7 @@ export default function CustomerExplorerTable() {
                         }}
                         className="p-1 rounded bg-slate-800 hover:bg-blue-600 text-slate-300 hover:text-white transition-colors"
                         title="View Customer Dossier"
+                        aria-label={`View dossier for ${c.customer_name}`}
                       >
                         <Eye className="w-3.5 h-3.5" />
                       </button>

@@ -51,14 +51,14 @@ In compliance with the project architect's non-negotiable rules, all analytical 
 ### 3.2 Service Layer (`backend/app/services/analytics/customer_service.py`)
 - `get_customer_overview(db)`: Single-query aggregation of customer count, total spend, AOV, max spend, basket units, top market, and dominant profile.
 - `get_customer_value_tiers(db)`: Deterministic Pareto spend tier partitioning:
-  - **VIP / High Value (Top 20%):** Spend $\ge$ ₹32,762.00 $\rightarrow$ **150 accounts (20.0%)**, generating **₹6,955,108.00 (47.9% of total revenue)**, AOV ₹46,367.39.
-  - **Mid-Tier Shopper (Next 50%):** ₹8,589.00 $\le$ Spend $<$ ₹32,762.00 $\rightarrow$ **375 accounts (50.0%)**, generating **₹6,582,654.00 (45.3% of total revenue)**, AOV ₹17,553.74.
-  - **Core / Budget Shopper (Lower 30%):** Spend $<$ ₹8,589.00 $\rightarrow$ **225 accounts (30.0%)**, generating **₹982,197.00 (6.8% of total revenue)**, AOV ₹4,365.32.
+  - **VIP / High Value (Top 20%):** Spend $\ge$ ₹32,762.00 $\rightarrow$ **150 accounts (20.0%)**, generating **₹6,954,493.00 (47.9% of total revenue)**, AOV ₹46,363.29.
+  - **Mid-Tier Shopper (Next 50%):** ₹8,589.00 $\le$ Spend $<$ ₹32,762.00 $\rightarrow$ **375 accounts (50.0%)**, generating **₹6,584,051.00 (45.34% of total revenue)**, AOV ₹17,557.47.
+  - **Core / Budget Shopper (Lower 30%):** Spend $<$ ₹8,589.00 $\rightarrow$ **225 accounts (30.0%)**, generating **₹981,415.00 (6.76% of total revenue)**, AOV ₹4,361.84.
 - `get_customer_recency(db)`: Bimonthly elapsed day cohorts relative to `2026-08-31`:
-  - **Active (0–60 days):** 194 accounts (25.9%), ₹3,689,848.00 revenue, AOV ₹19,019.84.
-  - **Moderate (61–120 days):** 184 accounts (24.5%), ₹3,534,685.00 revenue, AOV ₹19,210.24.
-  - **Cooling Off (121–180 days):** 190 accounts (25.3%), ₹3,668,698.00 revenue, AOV ₹19,308.94.
-  - **Dormant (181–243 days):** 182 accounts (24.3%), ₹3,626,728.00 revenue, AOV ₹19,927.08.
+  - **Active (0–60 days):** 194 accounts (25.87%), ₹3,812,321.00 revenue, AOV ₹19,651.14.
+  - **Moderate (61–120 days):** 184 accounts (24.53%), ₹3,682,028.00 revenue, AOV ₹20,011.02.
+  - **Cooling Off (121–180 days):** 190 accounts (25.33%), ₹4,004,929.00 revenue, AOV ₹21,078.57.
+  - **Dormant (181–243 days):** 182 accounts (24.27%), ₹3,020,681.00 revenue, AOV ₹16,597.15.
 - `get_customer_sport_affinities(db)`: Ranks all 15 sport categories by unique customer count, units sold, and revenue.
 - `get_customer_list(db, page, page_size, search, city, segment, profile, value_tier, category, sort_by, sort_dir)`:
   - Whitelisted safe sorting on `spend`, `quantity`, `order_date`, `recency`, and `customer_id`.
