@@ -5,7 +5,6 @@ import type { ReturnsAnalytics } from '@/types/api';
 import { formatCurrency, formatPercent, formatNumber } from '@/lib/utils/formatting';
 import { useApiData } from '@/hooks/useApiData';
 import { fetchReturnsAnalytics } from '@/lib/api/analytics';
-import SectionHeader from '@/components/ui/SectionHeader';
 import { ChartSkeleton } from '@/components/ui/LoadingSkeleton';
 import ErrorState from '@/components/ui/ErrorState';
 
@@ -16,47 +15,51 @@ export default function ReturnsSummary() {
   if (error) return <ErrorState message={error} onRetry={refetch} />;
   if (!data) return null;
 
+  const stats = [
+    {
+      icon: RotateCcw,
+      label: 'Returned',
+      value: formatNumber(data.returned_orders_count),
+      sub: 'orders reversed',
+      color: 'text-[#C88E72]',
+    },
+    {
+      icon: Package,
+      label: 'Return rate',
+      value: formatPercent(data.return_percentage),
+      sub: 'of gross volume',
+      color: 'text-[#B58A63]',
+    },
+    {
+      icon: IndianRupee,
+      label: 'Value',
+      value: formatCurrency(data.gross_sales_returned),
+      sub: 'total refunded',
+      color: 'text-[#526044]',
+    },
+  ];
+
   return (
-    <div className="bg-white border border-[#E2DDD2] rounded-xl p-5 shadow-[0_1px_3px_rgba(51,56,49,0.04)] flex flex-col justify-between">
-      <div>
-        <SectionHeader title="Returns & Adjustments" description="Customer returns and revenue restitution" />
-        <div className="grid grid-cols-3 gap-3 mt-4">
-          <div className="p-3.5 rounded-lg bg-[#F7F6F0] border border-[#EAE6DC]">
-            <div className="flex items-center gap-2 mb-1.5">
-              <div className="p-1.5 rounded-md bg-white border border-[#E2DDD2] text-[#C88E72]">
-                <RotateCcw className="w-3.5 h-3.5" />
-              </div>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#787D74]">Returned</span>
+    <div className="bg-white rounded-xl border border-[#E2DDD2] p-5 flex flex-col">
+      <h3 className="text-[15px] font-semibold text-[#333831] tracking-tight mb-4">
+        Returns
+      </h3>
+      <div className="space-y-3 flex-1">
+        {stats.map((stat) => (
+          <div key={stat.label} className="flex items-center gap-3">
+            <stat.icon className={`w-4 h-4 ${stat.color} shrink-0`} />
+            <div className="flex-1 min-w-0">
+              <span className="text-xs text-[#787D74]">{stat.label}</span>
             </div>
-            <p className="text-base font-semibold text-[#333831]">{formatNumber(data.returned_orders_count)}</p>
-            <p className="text-[10px] text-[#787D74] mt-0.5">Orders reversed</p>
-          </div>
-
-          <div className="p-3.5 rounded-lg bg-[#F7F6F0] border border-[#EAE6DC]">
-            <div className="flex items-center gap-2 mb-1.5">
-              <div className="p-1.5 rounded-md bg-white border border-[#E2DDD2] text-[#B58A63]">
-                <Package className="w-3.5 h-3.5" />
-              </div>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#787D74]">Rate</span>
+            <div className="text-right shrink-0">
+              <span className="text-sm font-semibold text-[#333831] tabular-nums">{stat.value}</span>
+              <p className="text-[10px] text-[#9A9E95]">{stat.sub}</p>
             </div>
-            <p className="text-base font-semibold text-[#333831]">{formatPercent(data.return_percentage)}</p>
-            <p className="text-[10px] text-[#787D74] mt-0.5">Of gross volume</p>
           </div>
-
-          <div className="p-3.5 rounded-lg bg-[#F7F6F0] border border-[#EAE6DC]">
-            <div className="flex items-center gap-2 mb-1.5">
-              <div className="p-1.5 rounded-md bg-white border border-[#E2DDD2] text-[#526044]">
-                <IndianRupee className="w-3.5 h-3.5" />
-              </div>
-              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#787D74]">Value</span>
-            </div>
-            <p className="text-base font-semibold text-[#333831]">{formatCurrency(data.gross_sales_returned)}</p>
-            <p className="text-[10px] text-[#787D74] mt-0.5">Total refunded</p>
-          </div>
-        </div>
+        ))}
       </div>
       <div className="mt-4 pt-3 border-t border-[#EDE8DF]">
-        <p className="text-[11px] text-[#787D74] leading-relaxed italic">{data.data_notice}</p>
+        <p className="text-[11px] text-[#9A9E95] leading-relaxed italic">{data.data_notice}</p>
       </div>
     </div>
   );

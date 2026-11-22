@@ -27,49 +27,41 @@ export default function InventoryPage() {
     ? 'Connecting…'
     : health.error
     ? 'Backend Offline'
-    : `SQLite Engine v${health.data?.version ?? '1.0'}`;
+    : `SQLite v${health.data?.version ?? '1.0'}`;
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto pb-12">
-      {/* Page Header */}
+    <div className="space-y-10 max-w-7xl mx-auto pb-12">
       <PageHeader
-        title="Inventory Management & SCM Intelligence"
-        description="Physical stock surveillance, deterministic SCM priority stratification, 2R-S replenishment intelligence, zero-demand anomaly safeguards, and SKU-level inspection across all 750 catalog items."
+        title="Inventory & Supply Chain"
+        description="Stock levels, SCM priorities, replenishment queue, and SKU-level inspection."
         status={backendStatus as 'connected' | 'disconnected' | 'loading'}
         statusLabel={statusLabel}
       />
 
-      {/* Section A: Inventory Overview KPI Ribbon */}
-      <section aria-label="Inventory Overview KPIs">
+      <section className="animate-fade-in-up" aria-label="Inventory Overview KPIs">
         <InventoryKpiCards />
       </section>
 
-      {/* Section B: Stock Health & SCM Priorities */}
-      <section aria-label="Stock Health and SCM Priority Matrix">
+      <section className="animate-chart-reveal" aria-label="Stock Health and SCM Priority Matrix">
         <StockHealthDistribution />
       </section>
 
-      {/* Section C: Inventory Distribution across Categories & Brands */}
-      <section aria-label="Inventory Distribution">
+      <section className="animate-chart-reveal" style={{ animationDelay: '60ms' }} aria-label="Inventory Distribution">
         <InventoryDistribution />
       </section>
 
-      {/* Section D: ABC Pareto Inventory Allocation Analysis */}
-      <section aria-label="ABC Pareto Inventory Allocation">
+      <section className="animate-chart-reveal" style={{ animationDelay: '100ms' }} aria-label="ABC Pareto Inventory Allocation">
         <AbcInventoryAnalysis />
       </section>
 
-      {/* Section E: Replenishment Action Queue & Zero-Demand Safeguards */}
-      <section aria-label="Replenishment Action Queue">
+      <section className="animate-fade-in-up" style={{ animationDelay: '120ms' }} aria-label="Replenishment Action Queue">
         <ReplenishmentActionQueue onSelectSku={setSelectedSkuId} />
       </section>
 
-      {/* Section F: Master SKU Inventory Explorer Grid */}
-      <section aria-label="Master Inventory Explorer">
+      <section className="animate-fade-in-up" style={{ animationDelay: '160ms' }} aria-label="Master Inventory Explorer">
         <InventoryExplorerTable onSelectSku={setSelectedSkuId} />
       </section>
 
-      {/* Section G: SKU Inventory Detail Dossier Modal */}
       {selectedSkuId && (
         <SkuInventoryModal
           productId={selectedSkuId}

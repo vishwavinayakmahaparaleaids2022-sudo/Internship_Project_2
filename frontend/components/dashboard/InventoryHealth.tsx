@@ -7,36 +7,8 @@ import { formatNumber, formatPercent } from '@/lib/utils/formatting';
 import { useApiData } from '@/hooks/useApiData';
 import { fetchInventoryOverview } from '@/lib/api/analytics';
 import { fetchInventoryRiskOverview } from '@/lib/api/inventory';
-import SectionHeader from '@/components/ui/SectionHeader';
 import { ChartSkeleton } from '@/components/ui/LoadingSkeleton';
 import ErrorState from '@/components/ui/ErrorState';
-
-function MiniStat({
-  icon: Icon,
-  label,
-  value,
-  badge,
-  iconColor,
-}: {
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  value: string;
-  badge?: string;
-  iconColor: string;
-}) {
-  return (
-    <div className="flex items-start gap-3 p-3.5 rounded-lg bg-[#F7F6F0] border border-[#EAE6DC] transition-all hover:bg-[#F2EFE8]">
-      <div className={`p-2 rounded-lg bg-white border border-[#E2DDD2] shadow-xs ${iconColor} shrink-0 mt-0.5`}>
-        <Icon className="w-4 h-4" />
-      </div>
-      <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-medium tracking-wide uppercase text-[#787D74] truncate">{label}</p>
-        <p className="text-base font-semibold text-[#333831] mt-0.5 tracking-tight">{value}</p>
-        {badge && <p className="text-[11px] text-[#787D74] mt-0.5">{badge}</p>}
-      </div>
-    </div>
-  );
-}
 
 export default function InventoryHealth() {
   const inv = useApiData<InventoryOverview>(fetchInventoryOverview);
@@ -61,44 +33,58 @@ export default function InventoryHealth() {
   const d = inv.data;
   const r = risk.data;
 
+  const stats = [
+    {
+      icon: Warehouse,
+      label: 'Total stock',
+      value: formatNumber(d.total_stock_units),
+      sub: 'units in hubs',
+      color: 'text-[#526044]',
+    },
+    {
+      icon: AlertTriangle,
+      label: 'Low stock',
+      value: formatNumber(d.low_stock_sku_count),
+      sub: `${formatPercent((d.low_stock_sku_count / d.total_skus) * 100)} of SKUs`,
+      color: 'text-[#C88E72]',
+    },
+    {
+      icon: PackageX,
+      label: 'Out of stock',
+      value: formatNumber(d.out_of_stock_count),
+      sub: 'zero inventory',
+      color: 'text-[#B55A42]',
+    },
+    {
+      icon: RefreshCw,
+      label: 'Reorder queue',
+      value: r ? formatNumber(r.reorder_required_skus) : formatNumber(d.reorder_required_count),
+      sub: r ? `${formatNumber(r.total_required_replenishment_units)} units` : 'needing replenishment',
+      color: 'text-[#7E8F6A]',
+    },
+  ];
+
   return (
-    <div className="bg-white border border-[#E2DDD2] rounded-xl p-5 shadow-[0_1px_3px_rgba(51,56,49,0.04)] flex flex-col justify-between">
-      <div>
-        <SectionHeader title="Inventory Health" description="Physical warehouse stock levels" />
-        <div className="grid grid-cols-2 gap-3 mt-4">
-          <MiniStat
-            icon={Warehouse}
-            label="Total Stock"
-            value={formatNumber(d.total_stock_units)}
-            badge="Units in hubs"
-            iconColor="text-[#526044]"
-          />
-          <MiniStat
-            icon={AlertTriangle}
-            label="Low Stock"
-            value={formatNumber(d.low_stock_sku_count)}
-            badge={`${formatPercent((d.low_stock_sku_count / d.total_skus) * 100)} of SKUs`}
-            iconColor="text-[#C88E72]"
-          />
-          <MiniStat
-            icon={PackageX}
-            label="Out of Stock"
-            value={formatNumber(d.out_of_stock_count)}
-            badge="Zero inventory"
-            iconColor="text-[#B55A42]"
-          />
-          <MiniStat
-            icon={RefreshCw}
-            label="Reorder Queue"
-            value={r ? formatNumber(r.reorder_required_skus) : formatNumber(d.reorder_required_count)}
-            badge={r ? `${formatNumber(r.total_required_replenishment_units)} units` : 'SKUs needing replenishment'}
-            iconColor="text-[#7E8F6A]"
-          />
-        </div>
+    <div className="bg-white rounded-xl border border-[#E2DDD2] p-5 flex flex-col">
+      <h3 className="text-[15px] font-semibold text-[#333831] tracking-tight mb-4">
+        Inventory
+      </h3>
+      <div className="space-y-3 flex-1">
+        {stats.map((stat) => (
+          <div key={stat.label} className="flex items-center gap-3">
+            <stat.icon className={`w-4 h-4 ${stat.color} shrink-0`} />
+            <div className="flex-1 min-w-0">
+              <span className="text-xs text-[#787D74]">{stat.label}</span>
+            </div>
+            <div className="text-right shrink-0">
+              <span className="text-sm font-semibold text-[#333831] tabular-nums">{stat.value}</span>
+              <p className="text-[10px] text-[#9A9E95]">{stat.sub}</p>
+            </div>
+          </div>
+        ))}
       </div>
-      <div className="mt-4 pt-3 border-t border-[#EDE8DF] flex items-center justify-between text-xs text-[#787D74]">
-        <span>Coverage base: {d.total_skus} Active Catalog SKUs</span>
-        <span className="font-medium text-[#526044]">SQLite Verified</span>
+      <div className="mt-4 pt-3 border-t border-[#EDE8DF] text-[11px] text-[#9A9E95]">
+        {d.total_skus} catalog SKUs monitored
       </div>
     </div>
   );

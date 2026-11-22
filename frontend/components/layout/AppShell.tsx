@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
@@ -15,7 +15,6 @@ import {
   Menu,
   X,
   ChevronDown,
-  Sparkles,
 } from 'lucide-react';
 
 interface NavItem {
@@ -42,204 +41,212 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [operationsOpen, setOperationsOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const isRoadmapActive = ROADMAP_NAV.some((item) => pathname === item.href);
 
+  // Close dropdown on outside click
+  useEffect(() => {
+    function handleClickOutside(e: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setOperationsOpen(false);
+      }
+    }
+    if (operationsOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [operationsOpen]);
+
+  // Close mobile menu on route change
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [pathname]);
+
   return (
     <div className="min-h-screen bg-[#F7F6F0] text-[#333831] flex flex-col font-sans selection:bg-[#E8EDE4] selection:text-[#333831]">
-      {/* Top Refined Horizontal Navigation Bar */}
-      <header className="sticky top-0 z-30 bg-[#F7F6F0]/90 backdrop-blur-md border-b border-[#E2DDD2] transition-colors duration-200">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          {/* Brand Identity */}
-          <div className="flex items-center gap-3">
+      {/* ── Masthead ── */}
+      <header className="sticky top-0 z-30 bg-[#FAFAF6]/95 backdrop-blur-sm">
+        <div className="max-w-[1440px] mx-auto px-5 sm:px-6 lg:px-10">
+          <div className="h-14 flex items-center justify-between">
+            {/* Brand */}
             <Link
               href="/"
-              className="flex items-center gap-2.5 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7E8F6A] rounded-lg"
+              className="flex items-center gap-2 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7E8F6A] rounded-sm -ml-0.5"
             >
-              <div className="w-8 h-8 rounded-lg bg-[#333831] flex items-center justify-center text-white font-serif font-bold text-sm tracking-tight shadow-sm group-hover:bg-[#526044] transition-colors">
+              <div className="w-7 h-7 rounded-md bg-[#333831] flex items-center justify-center text-white font-serif font-bold text-xs tracking-tight group-hover:bg-[#526044] transition-colors duration-200">
                 D
               </div>
-              <div className="flex flex-col">
-                <span className="text-sm font-semibold tracking-tight text-[#333831] group-hover:text-[#526044] transition-colors">
-                  Decathlon <span className="font-normal text-[#787D74]">Atelier</span>
-                </span>
-                <span className="text-[10px] tracking-wider uppercase text-[#787D74] font-medium">
-                  Retail Intelligence
-                </span>
-              </div>
+              <span className="text-[13px] font-semibold tracking-tight text-[#333831]">
+                Decathlon{' '}
+                <span className="font-normal text-[#787D74]">Atelier</span>
+              </span>
             </Link>
-          </div>
 
-          {/* Desktop Primary Navigation */}
-          <nav className="hidden md:flex items-center gap-1 bg-[#EAE6DC]/60 p-1 rounded-xl border border-[#E2DDD2]/80">
-            {PRIMARY_NAV.map((item) => {
-              const isActive = pathname === item.href;
-              const Icon = item.icon;
+            {/* Desktop Navigation — flat, integrated links */}
+            <nav className="hidden md:flex items-center gap-0.5">
+              {PRIMARY_NAV.map((item) => {
+                const isActive = pathname === item.href;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`relative px-3 py-1.5 text-[13px] font-medium transition-colors duration-150 rounded-md ${
+                      isActive
+                        ? 'text-[#333831]'
+                        : 'text-[#787D74] hover:text-[#333831]'
+                    }`}
+                  >
+                    {item.label}
+                    {/* Active underline indicator */}
+                    {isActive && (
+                      <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#526044] rounded-full" />
+                    )}
+                  </Link>
+                );
+              })}
 
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 ${
-                    isActive
-                      ? 'bg-white text-[#333831] shadow-[0_1px_3px_rgba(51,56,49,0.06)] border border-[#E2DDD2]/90 font-semibold'
-                      : 'text-[#656A61] hover:text-[#333831] hover:bg-white/40'
+              {/* Roadmap dropdown */}
+              <div className="relative ml-1" ref={dropdownRef}>
+                <button
+                  onClick={() => setOperationsOpen(!operationsOpen)}
+                  className={`flex items-center gap-1 px-3 py-1.5 text-[13px] font-medium transition-colors duration-150 rounded-md ${
+                    isRoadmapActive
+                      ? 'text-[#333831]'
+                      : 'text-[#787D74] hover:text-[#333831]'
                   }`}
+                  aria-expanded={operationsOpen}
                 >
-                  <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-[#7E8F6A]' : 'text-[#8A8F85]'}`} />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
+                  <span>Roadmap</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                      operationsOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                  {isRoadmapActive && (
+                    <span className="absolute bottom-0 left-3 right-3 h-[2px] bg-[#526044] rounded-full" />
+                  )}
+                </button>
 
-            {/* Operations Dropdown (Roadmap) */}
-            <div className="relative">
-              <button
-                onClick={() => setOperationsOpen(!operationsOpen)}
-                onBlur={() => setTimeout(() => setOperationsOpen(false), 200)}
-                className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all duration-150 ${
-                  isRoadmapActive
-                    ? 'bg-white text-[#333831] shadow-[0_1px_3px_rgba(51,56,49,0.06)] border border-[#E2DDD2]/90'
-                    : 'text-[#656A61] hover:text-[#333831] hover:bg-white/40'
-                }`}
-                aria-expanded={operationsOpen}
-              >
-                <span>Roadmap</span>
-                <ChevronDown className={`w-3 h-3 transition-transform ${operationsOpen ? 'rotate-180' : ''}`} />
-              </button>
-
-              {operationsOpen && (
-                <div className="absolute right-0 mt-2 w-52 bg-white border border-[#E2DDD2] rounded-xl shadow-[0_10px_25px_-5px_rgba(51,56,49,0.1)] p-1.5 z-40 animate-in fade-in zoom-in-95 duration-100">
-                  <div className="px-2.5 py-1.5 text-[10px] uppercase tracking-wider text-[#8A8F85] font-semibold border-b border-[#EAE6DC]">
-                    Planned Modules
+                {operationsOpen && (
+                  <div className="absolute right-0 mt-2 w-48 bg-white border border-[#E2DDD2] rounded-lg shadow-lg shadow-[#33383108] p-1 z-40 animate-dropdown-in">
+                    {ROADMAP_NAV.map((sub) => {
+                      const SubIcon = sub.icon;
+                      const isSubActive = pathname === sub.href;
+                      return (
+                        <Link
+                          key={sub.href}
+                          href={sub.href}
+                          className={`flex items-center gap-2.5 px-3 py-2 rounded-md text-[13px] transition-colors duration-100 ${
+                            isSubActive
+                              ? 'bg-[#F7F6F0] text-[#333831] font-medium'
+                              : 'text-[#656A61] hover:text-[#333831] hover:bg-[#FAF9F5]'
+                          }`}
+                        >
+                          <SubIcon className="w-3.5 h-3.5 text-[#8A8F85]" />
+                          <span>{sub.label}</span>
+                        </Link>
+                      );
+                    })}
                   </div>
-                  {ROADMAP_NAV.map((sub) => {
-                    const isSubActive = pathname === sub.href;
-                    const SubIcon = sub.icon;
-                    return (
-                      <Link
-                        key={sub.href}
-                        href={sub.href}
-                        className={`flex items-center gap-2 px-2.5 py-2 rounded-lg text-xs font-medium transition-colors ${
-                          isSubActive
-                            ? 'bg-[#E8EDE4] text-[#333831] font-semibold'
-                            : 'text-[#656A61] hover:text-[#333831] hover:bg-[#F7F6F0]'
-                        }`}
-                      >
-                        <SubIcon className="w-3.5 h-3.5 text-[#8A8F85]" />
-                        <span>{sub.label}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-          </nav>
+                )}
+              </div>
+            </nav>
 
-          {/* Right Contextual Indicators */}
-          <div className="hidden sm:flex items-center gap-3">
-            {/* Period Badge */}
-            <div className="flex items-center gap-1.5 px-3 py-1 bg-white border border-[#E2DDD2] rounded-full text-[11px] text-[#656A61] shadow-2xs">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#7E8F6A]" />
-              <span>Jan 1 – Aug 31, 2026</span>
+            {/* Right: contextual status */}
+            <div className="hidden sm:flex items-center gap-4 text-xs text-[#787D74]">
+              <span>FY 2024–25</span>
+              <span className="text-[#526044] font-medium">INR (₹)</span>
+              <span className="flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#7E8F6A] animate-pulse" />
+                Live
+              </span>
             </div>
 
-            {/* Currency Chip */}
-            <div className="px-2.5 py-1 bg-[#E8EDE4]/80 border border-[#CAD8C5] rounded-full text-[11px] font-medium text-[#526044]">
-              INR (₹)
-            </div>
-
-            {/* System Live Pill */}
-            <div className="flex items-center gap-1.5 text-[11px] text-[#787D74] font-medium pl-1">
-              <span className="w-2 h-2 rounded-full bg-[#7E8F6A] animate-pulse" />
-              <span>Live SQLite</span>
-            </div>
-          </div>
-
-          {/* Mobile Menu Toggle Button */}
-          <div className="flex items-center md:hidden">
+            {/* Mobile toggle */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg text-[#333831] bg-white border border-[#E2DDD2] hover:bg-[#E8EDE4] transition-colors"
-              aria-label="Toggle navigation menu"
+              className="md:hidden p-2 -mr-2 rounded-md text-[#333831] hover:bg-[#E8EDE4] transition-colors"
+              aria-label="Toggle navigation"
             >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {mobileMenuOpen ? (
+                <X className="w-5 h-5" />
+              ) : (
+                <Menu className="w-5 h-5" />
+              )}
             </button>
           </div>
         </div>
 
-        {/* Mobile Navigation Drawer */}
+        {/* Thin separator */}
+        <div className="h-px bg-[#E2DDD2]" />
+
+        {/* Mobile drawer */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-[#E2DDD2] bg-[#F7F6F0] px-4 pt-3 pb-5 space-y-2 animate-in slide-in-from-top-2 duration-150">
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#8A8F85] px-2 pt-1 pb-1">
-              Main Workspaces
-            </div>
-            {PRIMARY_NAV.map((item) => {
-              const isActive = pathname === item.href;
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-white text-[#333831] border border-[#E2DDD2] shadow-2xs font-semibold'
-                      : 'text-[#656A61] hover:text-[#333831] hover:bg-white/50'
-                  }`}
-                >
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-[#7E8F6A]' : 'text-[#8A8F85]'}`} />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
+          <div className="md:hidden bg-white border-b border-[#E2DDD2] animate-drawer-in">
+            <div className="max-w-[1440px] mx-auto px-5 py-3 space-y-0.5">
+              {PRIMARY_NAV.map((item) => {
+                const isActive = pathname === item.href;
+                const Icon = item.icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={`flex items-center gap-3 px-3 py-2.5 rounded-md text-sm transition-colors ${
+                      isActive
+                        ? 'text-[#333831] font-semibold bg-[#F7F6F0]'
+                        : 'text-[#656A61] hover:text-[#333831] hover:bg-[#FAF9F5]'
+                    }`}
+                  >
+                    <Icon className={`w-4 h-4 ${isActive ? 'text-[#526044]' : 'text-[#8A8F85]'}`} />
+                    <span>{item.label}</span>
+                  </Link>
+                );
+              })}
 
-            <div className="text-[10px] font-bold uppercase tracking-wider text-[#8A8F85] px-2 pt-3 pb-1 border-t border-[#E2DDD2]/60">
-              Planned Modules
-            </div>
-            {ROADMAP_NAV.map((sub) => {
-              const isSubActive = pathname === sub.href;
-              const SubIcon = sub.icon;
-              return (
-                <Link
-                  key={sub.href}
-                  href={sub.href}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                    isSubActive
-                      ? 'bg-white text-[#333831] border border-[#E2DDD2] font-semibold'
-                      : 'text-[#656A61] hover:text-[#333831] hover:bg-white/50'
-                  }`}
-                >
-                  <SubIcon className="w-4 h-4 text-[#8A8F85]" />
-                  <span>{sub.label}</span>
-                </Link>
-              );
-            })}
-
-            <div className="pt-3 border-t border-[#E2DDD2] flex items-center justify-between text-xs text-[#787D74] px-2">
-              <span>Decathlon India Analytics</span>
-              <span className="font-medium text-[#526044]">750 SKUs • 750 Orders</span>
+              <div className="pt-2 mt-2 border-t border-[#EDE8DF]">
+                <p className="px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-[#8A8F85]">
+                  Roadmap
+                </p>
+                {ROADMAP_NAV.map((sub) => {
+                  const SubIcon = sub.icon;
+                  const isSubActive = pathname === sub.href;
+                  return (
+                    <Link
+                      key={sub.href}
+                      href={sub.href}
+                      className={`flex items-center gap-3 px-3 py-2.5 rounded-md text-sm transition-colors ${
+                        isSubActive
+                          ? 'text-[#333831] font-semibold bg-[#F7F6F0]'
+                          : 'text-[#656A61] hover:text-[#333831] hover:bg-[#FAF9F5]'
+                      }`}
+                    >
+                      <SubIcon className="w-4 h-4 text-[#8A8F85]" />
+                      <span>{sub.label}</span>
+                    </Link>
+                  );
+                })}
+              </div>
             </div>
           </div>
         )}
       </header>
 
-      {/* Main Page Canvas with Centered Editorial Container */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8 lg:py-10">
+      {/* ── Page canvas ── */}
+      <main className="flex-1 max-w-[1280px] w-full mx-auto px-5 sm:px-6 lg:px-10 py-8 md:py-10">
         {children}
       </main>
 
-      {/* Subtle Refined Footer */}
-      <footer className="border-t border-[#E2DDD2] bg-[#FAF9F5] py-6 text-center text-xs text-[#787D74]">
-        <div className="max-w-[1440px] mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p>© 2026 Decathlon Sports India — Retail Analytics & Operations Atelier</p>
-          <div className="flex items-center gap-4 text-[11px]">
-            <span>Deterministic SCM Rules</span>
-            <span>•</span>
-            <span>Pareto ABC Classification</span>
-            <span>•</span>
-            <span className="text-[#526044] font-medium">SQLite Verified Truth</span>
+      {/* ── Footer ── */}
+      <footer className="border-t border-[#E2DDD2] py-6">
+        <div className="max-w-[1280px] mx-auto px-5 sm:px-6 lg:px-10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#787D74]">
+          <p>© 2026 Decathlon India — Retail Analytics</p>
+          <div className="flex items-center gap-3 text-[11px]">
+            <span>SQLite Verified</span>
+            <span className="text-[#E2DDD2]">·</span>
+            <span>Deterministic SCM</span>
+            <span className="text-[#E2DDD2]">·</span>
+            <span>Pareto ABC</span>
           </div>
         </div>
       </footer>

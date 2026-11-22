@@ -24,25 +24,22 @@ export default function ProductsPage() {
     ? 'Connecting…'
     : health.error
     ? 'Backend Offline'
-    : `SQLite Engine v${health.data?.version ?? '1.0'}`;
+    : `SQLite v${health.data?.version ?? '1.0'}`;
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
-      {/* Editorial Header */}
+    <div className="space-y-10 max-w-7xl mx-auto">
       <PageHeader
-        title="Product Catalog & Demand Intelligence"
-        description="Comprehensive SKU inventory monitoring, historical demand velocity, ABC Pareto distribution, deterministic SCM replenishment priority matrix, and experimental ML demand classification governance across all 750 Decathlon SKUs."
+        title="Product Catalog & Demand"
+        description="SKU inventory, demand velocity, ABC distribution, and ML demand classification."
         status={backendStatus as 'connected' | 'disconnected' | 'loading'}
         statusLabel={statusLabel}
       />
 
-      {/* 6 Product KPI Ribbon */}
-      <section>
+      <section className="animate-fade-in-up">
         <ProductKpiCards />
       </section>
 
-      {/* ABC Pareto & Inventory Priority Row */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-chart-reveal">
         <div className="min-w-0">
           <ABCParetoAnalysis />
         </div>
@@ -51,8 +48,7 @@ export default function ProductsPage() {
         </div>
       </section>
 
-      {/* Demand Tier Analytics & ML Governance Row */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-chart-reveal" style={{ animationDelay: '80ms' }}>
         <div className="min-w-0">
           <DemandTierAnalytics />
         </div>
@@ -61,8 +57,7 @@ export default function ProductsPage() {
         </div>
       </section>
 
-      {/* Master Product Catalog Explorer */}
-      <section className="min-w-0">
+      <section className="min-w-0 animate-fade-in-up" style={{ animationDelay: '120ms' }}>
         <ProductCatalogTable />
       </section>
     </div>

@@ -74,7 +74,7 @@ body {
 }
 
 .recharts-tooltip-cursor {
-  fill: rgba(126, 143, 106, 0.08);
+  fill: rgba(126, 143, 106, 0.06);
 }
 
 .recharts-cartesian-grid-horizontal line,
@@ -90,4 +90,98 @@ body {
 /* Tabular numbers for clean financial alignment */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
+}
+
+/* ─── Motion & Transitions ────────────────────────────── */
+
+/* Fade-in-up for section reveals */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.4s ease-out both;
+}
+
+/* Staggered children — apply .stagger-children on the parent */
+.stagger-children > * {
+  animation: fadeInUp 0.35s ease-out both;
+}
+.stagger-children > *:nth-child(1) { animation-delay: 0ms; }
+.stagger-children > *:nth-child(2) { animation-delay: 60ms; }
+.stagger-children > *:nth-child(3) { animation-delay: 120ms; }
+.stagger-children > *:nth-child(4) { animation-delay: 180ms; }
+.stagger-children > *:nth-child(5) { animation-delay: 240ms; }
+.stagger-children > *:nth-child(6) { animation-delay: 300ms; }
+.stagger-children > *:nth-child(7) { animation-delay: 340ms; }
+.stagger-children > *:nth-child(8) { animation-delay: 380ms; }
+
+/* Chart entrance */
+@keyframes chartReveal {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-chart-reveal {
+  animation: chartReveal 0.5s ease-out 0.15s both;
+}
+
+/* Dropdown slide */
+@keyframes dropdownIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-dropdown-in {
+  animation: dropdownIn 0.15s ease-out both;
+}
+
+/* Mobile drawer slide */
+@keyframes drawerIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-drawer-in {
+  animation: drawerIn 0.2s ease-out both;
+}
+
+/* Respect prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in-up,
+  .stagger-children > *,
+  .animate-chart-reveal,
+  .animate-dropdown-in,
+  .animate-drawer-in {
+    animation: none !important;
+    transition: none !important;
+  }
+  .animate-pulse {
+    animation: none !important;
+  }
 }

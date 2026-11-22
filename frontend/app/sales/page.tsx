@@ -24,25 +24,22 @@ export default function SalesPage() {
     ? 'Connecting…'
     : health.error
     ? 'Backend Offline'
-    : `SQLite Engine v${health.data?.version ?? '1.0'}`;
+    : `SQLite v${health.data?.version ?? '1.0'}`;
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
-      {/* Editorial Header */}
+    <div className="space-y-10 max-w-7xl mx-auto">
       <PageHeader
-        title="Commercial Sales & Demand Velocity"
-        description="Detailed transaction analytics, monthly revenue progression, 15-category benchmarks, brand market share, and multi-channel payment distribution across Decathlon Sports India."
+        title="Sales Performance"
+        description="Revenue progression, category benchmarks, and payment distribution."
         status={backendStatus as 'connected' | 'disconnected' | 'loading'}
         statusLabel={statusLabel}
       />
 
-      {/* 5 Sales KPI Ribbon */}
-      <section>
+      <section className="animate-fade-in-up">
         <SalesKpiCards />
       </section>
 
-      {/* Monthly Trends & Payment Methods Row */}
-      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-chart-reveal">
         <div className="lg:col-span-2 min-w-0">
           <MonthlySalesTrend />
         </div>
@@ -51,8 +48,7 @@ export default function SalesPage() {
         </div>
       </section>
 
-      {/* Category Performance & Brand Performance Row */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-chart-reveal" style={{ animationDelay: '80ms' }}>
         <div className="min-w-0">
           <CategoryPerformance />
         </div>
@@ -61,8 +57,7 @@ export default function SalesPage() {
         </div>
       </section>
 
-      {/* Product Catalog Performance Explorer */}
-      <section className="min-w-0">
+      <section className="min-w-0 animate-fade-in-up" style={{ animationDelay: '120ms' }}>
         <ProductPerformanceTable />
       </section>
     </div>

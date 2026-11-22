@@ -1,10 +1,9 @@
 'use client';
 
 import type { TopProductItem } from '@/types/api';
-import { formatCurrency, formatNumber, truncate } from '@/lib/utils/formatting';
+import { formatCurrency, formatNumber } from '@/lib/utils/formatting';
 import { useApiData } from '@/hooks/useApiData';
 import { fetchTopProducts } from '@/lib/api/analytics';
-import SectionHeader from '@/components/ui/SectionHeader';
 import LoadingSkeleton from '@/components/ui/LoadingSkeleton';
 import ErrorState from '@/components/ui/ErrorState';
 
@@ -13,11 +12,9 @@ export default function TopProductsTable() {
 
   if (loading)
     return (
-      <div className="bg-white border border-[#E2DDD2] rounded-xl p-6 shadow-[0_1px_3px_rgba(51,56,49,0.04)]">
-        <SectionHeader title="Top Performing SKUs" description="Ranked by cumulative gross revenue" />
-        <div className="mt-4">
-          <LoadingSkeleton rows={6} />
-        </div>
+      <div>
+        <div className="h-5 w-36 bg-[#EAE6DC] rounded mb-4 animate-pulse" />
+        <LoadingSkeleton rows={6} />
       </div>
     );
   if (error) return <ErrorState message={error} onRetry={refetch} />;
@@ -26,82 +23,61 @@ export default function TopProductsTable() {
   const top10 = data.slice(0, 10);
 
   return (
-    <div className="bg-white border border-[#E2DDD2] rounded-xl p-6 shadow-[0_1px_3px_rgba(51,56,49,0.04)]">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-[#EDE8DF] gap-2">
-        <SectionHeader 
-          title="Top Performing SKUs" 
-          description="Leading revenue generators from the 100-product core catalog" 
-        />
-        <span className="text-xs text-[#787D74] bg-[#F7F6F0] border border-[#EAE6DC] px-3 py-1 rounded-full self-start sm:self-auto font-medium">
-          Top 10 of 100 SKUs
+    <div>
+      <div className="flex items-baseline justify-between mb-4">
+        <h2 className="text-[15px] font-semibold text-[#333831] tracking-tight">
+          Top Products
+        </h2>
+        <span className="text-xs text-[#787D74]">
+          Top 10 of {formatNumber(data.length)} SKUs
         </span>
       </div>
 
-      <div className="overflow-x-auto mt-2">
+      <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-[#E2DDD2] bg-[#FAF8F5]">
-              <th className="text-left py-3 px-3 text-[11px] font-semibold text-[#787D74] uppercase tracking-wider w-12">
+            <tr className="border-b border-[#E2DDD2]">
+              <th className="text-left py-2.5 pr-3 text-[11px] font-medium text-[#9A9E95] uppercase tracking-wider w-8">
                 #
               </th>
-              <th className="text-left py-3 px-3 text-[11px] font-semibold text-[#787D74] uppercase tracking-wider">
-                Product & Specification
+              <th className="text-left py-2.5 px-3 text-[11px] font-medium text-[#9A9E95] uppercase tracking-wider">
+                Product
               </th>
-              <th className="text-left py-3 px-3 text-[11px] font-semibold text-[#787D74] uppercase tracking-wider hidden md:table-cell">
-                Sport Category
+              <th className="text-left py-2.5 px-3 text-[11px] font-medium text-[#9A9E95] uppercase tracking-wider hidden md:table-cell">
+                Category
               </th>
-              <th className="text-left py-3 px-3 text-[11px] font-semibold text-[#787D74] uppercase tracking-wider hidden lg:table-cell">
-                Brand
+              <th className="text-right py-2.5 px-3 text-[11px] font-medium text-[#9A9E95] uppercase tracking-wider">
+                Revenue
               </th>
-              <th className="text-right py-3 px-3 text-[11px] font-semibold text-[#787D74] uppercase tracking-wider">
-                Gross Revenue
-              </th>
-              <th className="text-right py-3 px-3 text-[11px] font-semibold text-[#787D74] uppercase tracking-wider hidden sm:table-cell">
-                Orders
-              </th>
-              <th className="text-right py-3 px-3 text-[11px] font-semibold text-[#787D74] uppercase tracking-wider hidden sm:table-cell">
+              <th className="text-right py-2.5 pl-3 text-[11px] font-medium text-[#9A9E95] uppercase tracking-wider hidden sm:table-cell">
                 Units
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-[#EDE8DF]">
+          <tbody>
             {top10.map((product, idx) => (
               <tr
                 key={product.product_id}
-                className="hover:bg-[#F7F6F0]/80 transition-colors group"
+                className="border-b border-[#F2EFE9] last:border-0 hover:bg-[#FAFAF6] transition-colors"
               >
-                <td className="py-3 px-3 text-xs font-semibold text-[#787D74]">
-                  <span className={`inline-flex items-center justify-center w-6 h-6 rounded-md text-xs font-semibold ${
-                    idx < 3 ? 'bg-[#E8EDE4] text-[#526044] border border-[#CAD8C5]' : 'text-[#787D74]'
-                  }`}>
-                    {idx + 1}
-                  </span>
+                <td className="py-3 pr-3 text-xs tabular-nums text-[#9A9E95] font-medium">
+                  {idx + 1}
                 </td>
                 <td className="py-3 px-3">
-                  <div className="flex flex-col">
-                    <span className="text-[#333831] font-semibold text-sm group-hover:text-[#526044] transition-colors">
-                      {product.product_name}
-                    </span>
-                    <span className="text-xs text-[#787D74] font-mono mt-0.5">
-                      SKU #{product.product_id}
-                    </span>
+                  <div className="text-sm text-[#333831] font-medium leading-tight">
+                    {product.product_name}
+                  </div>
+                  <div className="text-[11px] text-[#9A9E95] mt-0.5">
+                    {product.brand}
                   </div>
                 </td>
-                <td className="py-3 px-3 text-xs text-[#526044] font-medium hidden md:table-cell">
-                  <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#E8EDE4] border border-[#CAD8C5]">
-                    {product.sport_category}
-                  </span>
-                </td>
-                <td className="py-3 px-3 text-xs text-[#787D74] hidden lg:table-cell">
-                  {product.brand}
+                <td className="py-3 px-3 text-xs text-[#787D74] hidden md:table-cell">
+                  {product.sport_category}
                 </td>
                 <td className="py-3 px-3 text-right text-sm font-semibold text-[#333831] tabular-nums">
                   {formatCurrency(product.gross_revenue)}
                 </td>
-                <td className="py-3 px-3 text-right text-xs text-[#787D74] hidden sm:table-cell tabular-nums font-medium">
-                  {formatNumber(product.orders_count)}
-                </td>
-                <td className="py-3 px-3 text-right text-xs text-[#787D74] hidden sm:table-cell tabular-nums font-medium">
+                <td className="py-3 pl-3 text-right text-xs text-[#787D74] tabular-nums hidden sm:table-cell">
                   {formatNumber(product.quantity_sold)}
                 </td>
               </tr>

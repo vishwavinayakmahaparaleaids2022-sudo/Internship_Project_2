@@ -26,30 +26,26 @@ export default function CustomersPage() {
     ? 'Connecting…'
     : health.error
     ? 'Backend Offline'
-    : `SQLite Engine v${health.data?.version ?? '1.0'}`;
+    : `SQLite v${health.data?.version ?? '1.0'}`;
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto">
-      {/* Editorial Header */}
+    <div className="space-y-10 max-w-7xl mx-auto">
       <PageHeader
-        title="Customer Intelligence & Segmentation"
-        description="Empirical spend stratification (VIP, Mid-Tier, Core), bimonthly purchase recency cohorts, geographic metropolitan analytics, demographic life-stage profiles, sport discipline affinities, and master customer dossier explorer across all 750 registered accounts."
+        title="Customer Intelligence"
+        description="Spend tiers, recency cohorts, geographic distribution, and sport affinities."
         status={backendStatus as 'connected' | 'disconnected' | 'loading'}
         statusLabel={statusLabel}
       />
 
-      {/* 6 KPI Cards Ribbon */}
-      <section>
+      <section className="animate-fade-in-up">
         <CustomerKpiCards />
       </section>
 
-      {/* Empirical Value Tiers (Pareto Analysis) */}
-      <section>
+      <section className="animate-chart-reveal">
         <CustomerValueTiers />
       </section>
 
-      {/* Catalog Segments & Life-Stage Demographics */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-chart-reveal" style={{ animationDelay: '60ms' }}>
         <div className="min-w-0">
           <CustomerCatalogSegments />
         </div>
@@ -58,8 +54,7 @@ export default function CustomersPage() {
         </div>
       </section>
 
-      {/* Geographic Distribution & Sport Affinities */}
-      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-chart-reveal" style={{ animationDelay: '100ms' }}>
         <div className="min-w-0">
           <CustomerCityAnalytics />
         </div>
@@ -68,13 +63,11 @@ export default function CustomersPage() {
         </div>
       </section>
 
-      {/* Purchase Recency Cohorts */}
-      <section>
+      <section className="animate-fade-in-up" style={{ animationDelay: '120ms' }}>
         <CustomerRecencyCohorts />
       </section>
 
-      {/* Master Customer Intelligence Explorer */}
-      <section>
+      <section className="animate-fade-in-up" style={{ animationDelay: '160ms' }}>
         <CustomerExplorerTable />
       </section>
     </div>
