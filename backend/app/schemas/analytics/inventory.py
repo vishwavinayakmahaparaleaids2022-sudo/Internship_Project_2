@@ -13,6 +13,7 @@ class InventoryOverviewResponse(BaseModel):
     total_skus: int = Field(..., description="Total product SKUs tracked in inventory")
     total_stock_units: int = Field(..., description="Total physical units across all SKUs")
     low_stock_sku_count: int = Field(..., description="SKUs flagged with Low-stock Alert (current <= reorder level)")
+    immediate_stock_gap: int = Field(..., description="Total deficit units below reorder safety thresholds across low-stock SKUs")
     out_of_stock_count: int = Field(..., description="SKUs with zero current stock")
     reorder_required_count: int = Field(..., description="SKUs with positive future inventory requirements")
     total_reorder_units_needed: int = Field(..., description="Total restock quantity needed across all SKUs")

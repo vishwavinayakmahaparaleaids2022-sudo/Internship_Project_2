@@ -193,10 +193,10 @@ export default function ReplenishmentActionQueue({ onSelectSku }: ReplenishmentA
           <AlertOctagon className="w-5 h-5 text-purple-400 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <p className="font-semibold text-purple-300">
-              Zero-Demand Replenishment Safeguard Active (27 SKUs)
+              Zero-Demand Replenishment Safeguard Active (27 Low-Stock SKUs)
             </p>
             <p className="text-purple-300/80 leading-relaxed text-[11px]">
-              These 27 SKUs have had <strong className="text-white">zero customer sales</strong> across the entire 243-day monitoring window. Although their physical stock happens to be below their reorder threshold, <strong className="text-white">low stock alone does not establish future demand</strong>. Replenishing these 27 SKUs without customer order validation would tie up <strong className="text-white">799 units</strong> of working capital into dead inventory.
+              These 27 SKUs have had <strong className="text-white">zero customer sales</strong> across the 243-day window. While currently below their reorder safety threshold with an immediate deficit of <strong className="text-white">517 units</strong> (and a calculated 2× buffer restock target of <strong className="text-white">1,619 units</strong>), low physical stock does not indicate future customer demand. Procuring additional inventory without sales validation risks locking physical capacity into non-moving stock.
             </p>
           </div>
         </div>

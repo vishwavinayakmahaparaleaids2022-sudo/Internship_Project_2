@@ -31,20 +31,21 @@ All metrics displayed across the dashboard are strictly derived from the underly
 - **Replenishment Mandate ($\sum \max(0, 2R - S)$):** Exactly `7,635 units` across 202 SKUs to achieve full 2x buffer target.
 - **Retail Inventory Exposure ($\sum S \times P$):** Exactly `₹611,330,232.00` across all 750 SKUs.
 - **Deterministic SCM Priority Classification (Sum = 750 SKUs):**
-  - **OVERSTOCKED:** 347 SKUs (46.27%), 62,393 units, ₹407,260,392 retail exposure.
-  - **ZERO_DEMAND_REVIEW:** 238 SKUs (31.73%), 22,234 units, ₹144,383,277 retail exposure.
-  - **HEALTHY:** 74 SKUs (9.87%), 7,054 units, ₹44,610,652 retail exposure.
-  - **REORDER_STANDARD:** 65 SKUs (8.67%), 1,725 units, ₹12,183,165 retail exposure, stock gap 1,061 units.
-  - **CRITICAL_EXPEDITE:** 26 SKUs (3.47%), 463 units, ₹2,892,746 retail exposure, stock gap 572 units.
-- **ABC Pareto Capital Allocation Inbalance:**
-  - **Class A (150 SKUs / 20.0%):** Holds 25,507 stock units (27.17%), ₹167.00M retail exposure (27.32%), driving **₹11.63M (80.13%) of total catalog sales**.
-  - **Class B (225 SKUs / 30.0%):** Holds 16,663 stock units (17.75%), ₹159.05M retail exposure (26.02%), driving **₹2.16M (14.87%) of total catalog sales**.
-  - **Class C (375 SKUs / 50.0%):** Holds 51,699 stock units (55.08%), ₹285.28M retail exposure (46.67%), driving **only ₹725.8K (5.00%) of total catalog sales**.
+  - **OVERSTOCKED:** 347 SKUs (46.27%), 54,602 units (58.17%), ₹339,214,112.00 retail exposure (55.49%).
+  - **ZERO_DEMAND_REVIEW:** 238 SKUs (31.73%), 32,397 units (34.51%), ₹225,774,269.00 retail exposure (36.93%).
+  - **HEALTHY:** 74 SKUs (9.87%), 4,682 units (4.99%), ₹32,341,389.00 retail exposure (5.29%).
+  - **REORDER_STANDARD:** 65 SKUs (8.67%), 1,877 units (2.00%), ₹11,818,457.00 retail exposure (1.93%), stock gap 951 units, replenishment mandate 3,779 units.
+  - **CRITICAL_EXPEDITE:** 26 SKUs (3.47%), 311 units (0.33%), ₹2,182,005.00 retail exposure (0.36%), stock gap 682 units, replenishment mandate 1,675 units.
+- **ABC Pareto Capital Allocation (Cumulative Revenue Methodology):**
+  - **Class A (216 SKUs / 28.80%):** Holds 25,507 stock units (27.17%), ₹221,511,481.00 retail exposure (36.23%), driving **₹11,634,459.00 (80.13%) of total catalog sales**.
+  - **Class B (129 SKUs / 17.20%):** Holds 16,663 stock units (17.75%), ₹104,510,083.00 retail exposure (17.10%), driving **₹2,159,659.00 (14.87%) of total catalog sales**.
+  - **Class C (405 SKUs / 54.00%):** Holds 51,699 stock units (55.08%), ₹285,308,668.00 retail exposure (46.67%), driving **₹725,841.00 (5.00%) of total catalog sales**.
   - *Capital Mismatch:* Class C items consume over 55% of warehouse capacity and 46.7% of retail inventory exposure while contributing only 5% of catalog revenue.
 - **Zero-Demand Anomaly Safeguard:**
   - 265 SKUs have 0 sales in 243 days.
-  - 27 of these zero-demand SKUs have $S < R$ and are categorized as REORDER_STANDARD (799 replenishment units).
-  - Across all zero-demand SKUs, 64 have $S < 2R$, triggering 2,418 units of theoretical replenishment.
+  - 27 of these zero-demand SKUs have $S < R$ and are categorized as REORDER_STANDARD, representing an immediate stock gap of 517 units and a $2R - S$ replenishment mandate of 1,619 units.
+  - 37 additional zero-demand SKUs with $S \ge R$ have $S < 2R$ (in ZERO_DEMAND_REVIEW), representing 799 replenishment units.
+  - Across all 64 zero-demand replenishment candidates, the total theoretical replenishment mandate is 2,418 units ($1,619 + 799$).
   - The dashboard prominently displays a **Zero-Demand Anomaly Safeguard** warning to prevent automated replenishment from blindly ordering items with no demonstrated velocity.
 
 ---

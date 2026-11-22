@@ -17,6 +17,7 @@ def test_inventory_overview_metrics():
     assert data["total_skus"] == 750
     assert data["total_stock_units"] == 93869
     assert data["low_stock_sku_count"] == 91
+    assert data["immediate_stock_gap"] == 1633
     assert data["out_of_stock_count"] == 0
     assert data["reorder_required_count"] == 202
     assert data["total_reorder_units_needed"] == 7635

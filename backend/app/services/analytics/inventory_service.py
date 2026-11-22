@@ -27,6 +27,7 @@ def get_inventory_overview(db: Session) -> InventoryOverviewResponse:
         func.count(Inventory.product_id).label("total_skus"),
         func.coalesce(func.sum(Inventory.current_stock), 0).label("total_stock_units"),
         func.sum(case((Inventory.current_stock <= Inventory.reorder_level, 1), else_=0)).label("low_stock_sku_count"),
+        func.sum(case((Inventory.current_stock < Inventory.reorder_level, Inventory.reorder_level - Inventory.current_stock), else_=0)).label("immediate_stock_gap"),
         func.sum(case((Inventory.current_stock == 0, 1), else_=0)).label("out_of_stock_count"),
         func.sum(case((Inventory.future_inventory_requirement > 0, 1), else_=0)).label("reorder_required_count"),
         func.coalesce(func.sum(Inventory.future_inventory_requirement), 0).label("total_reorder_units_needed"),
@@ -35,6 +36,7 @@ def get_inventory_overview(db: Session) -> InventoryOverviewResponse:
     total_skus = stats.total_skus or 0
     total_stock_units = int(stats.total_stock_units or 0)
     low_stock_sku_count = int(stats.low_stock_sku_count or 0)
+    immediate_stock_gap = int(stats.immediate_stock_gap or 0)
     out_of_stock_count = int(stats.out_of_stock_count or 0)
     reorder_required_count = int(stats.reorder_required_count or 0)
     total_reorder_units_needed = int(stats.total_reorder_units_needed or 0)
@@ -53,6 +55,7 @@ def get_inventory_overview(db: Session) -> InventoryOverviewResponse:
         total_skus=total_skus,
         total_stock_units=total_stock_units,
         low_stock_sku_count=low_stock_sku_count,
+        immediate_stock_gap=immediate_stock_gap,
         out_of_stock_count=out_of_stock_count,
         reorder_required_count=reorder_required_count,
         total_reorder_units_needed=total_reorder_units_needed,

@@ -237,6 +237,7 @@ export interface InventoryOverview {
   total_skus: number;
   total_stock_units: number;
   low_stock_sku_count: number;
+  immediate_stock_gap: number;
   out_of_stock_count: number;
   reorder_required_count: number;
   total_reorder_units_needed: number;

@@ -103,7 +103,7 @@ export default function InventoryKpiCards() {
         {/* 4. Immediate Stock Gap */}
         <KPICard
           label="Immediate Stock Gap"
-          value="1,633 units"
+          value={`${formatNumber(overview.immediate_stock_gap)} units`}
           context="Direct deficit below safety reorder thresholds"
           icon={ArrowDownToLine}
           iconColor="text-rose-400"
