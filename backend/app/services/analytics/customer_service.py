@@ -1,29 +1,36 @@
+"""
+Customer Analytics & Intelligence Service.
+Computes segment distribution, city rankings, demographic profile cohorts,
+deterministic Pareto spend tiers, recency cohorts, and server-side paginated customer explorer.
+Observation anchor date is fixed at 2026-08-31 (243-day sales window).
+"""
 import datetime
-from typing import List, Optional, Tuple, Dict, Any
-from sqlalchemy.orm import Session
-from sqlalchemy import func, desc, asc, cast, String, or_
+from typing import Any, Dict, List, Optional, Tuple
+from sqlalchemy import asc, cast, desc, func, or_, String
+from sqlalchemy.orm import Query as OrmQuery, Session
+
 from backend.app.models.customer import Customer
 from backend.app.models.order import Order
 from backend.app.models.product import Product
 from backend.app.models.shipping import Shipping
 from backend.app.schemas.analytics.customers import (
-    CustomerSegmentItem,
     CustomerCityItem,
-    CustomerProfileItem,
-    CustomerOverviewResponse,
-    CustomerValueTierItem,
-    CustomerValueTiersResponse,
-    CustomerRecencyCohortItem,
-    CustomerRecencyResponse,
-    CustomerSportAffinityItem,
+    CustomerDetailProduct,
+    CustomerDetailResponse,
+    CustomerDetailShipping,
     CustomerListItem,
     CustomerListResponse,
-    CustomerDetailResponse,
-    CustomerDetailProduct,
-    CustomerDetailShipping,
+    CustomerOverviewResponse,
+    CustomerProfileItem,
+    CustomerRecencyCohortItem,
+    CustomerRecencyResponse,
+    CustomerSegmentItem,
+    CustomerSportAffinityItem,
+    CustomerValueTierItem,
+    CustomerValueTiersResponse,
 )
 
-# Reference anchor date for 243-day observation window
+# Reference anchor date for 243-day observation window (strictly immutable)
 REFERENCE_DATE = datetime.date(2026, 8, 31)
 
 # Approved deterministic monetary tier thresholds (from Phase 4.4.1 Audit)
@@ -31,7 +38,12 @@ VIP_THRESHOLD = 32762.0
 CORE_THRESHOLD = 8589.0
 
 
+# =============================================================================
+# Pure Calculation Helpers (Zero Side-Effects)
+# =============================================================================
+
 def _get_value_tier(amount: float) -> str:
+    """Classifies a gross order spend into one of 3 empirical value tiers."""
     if amount >= VIP_THRESHOLD:
         return "VIP / High Value"
     elif amount >= CORE_THRESHOLD:
@@ -40,6 +52,7 @@ def _get_value_tier(amount: float) -> str:
 
 
 def _get_recency_cohort(order_date: datetime.date) -> Tuple[str, int]:
+    """Calculates elapsed days relative to 2026-08-31 anchor and assigns bimonthly cohort."""
     diff_days = max(0, (REFERENCE_DATE - order_date).days)
     if diff_days <= 60:
         return "Active (0-60d)", diff_days
@@ -50,28 +63,83 @@ def _get_recency_cohort(order_date: datetime.date) -> Tuple[str, int]:
     return "Dormant (181-243d)", diff_days
 
 
-def get_customer_segments(db: Session) -> List[CustomerSegmentItem]:
+# =============================================================================
+# Reusable Database Query Builders
+# =============================================================================
+
+def _query_customer_group_aggregates(db: Session, group_column: Any) -> OrmQuery:
     """
-    Calculates customer count, order volume, gross sales, and average order value
-    broken down by customer segment. Note: Each customer placed exactly one order.
+    Builds standard customer group aggregation query:
+    joins Customer with Order and groups by the specified dimension column.
     """
-    results = (
+    return (
         db.query(
-            Customer.customer_segment,
+            group_column,
             func.count(Customer.customer_id).label("customer_count"),
             func.count(Order.order_id).label("order_count"),
             func.coalesce(func.sum(Order.order_amount), 0.0).label("gross_sales"),
             func.coalesce(func.avg(Order.order_amount), 0.0).label("avg_order_amount"),
         )
         .join(Order, Customer.customer_id == Order.customer_id, isouter=True)
-        .group_by(Customer.customer_segment)
+        .group_by(group_column)
+    )
+
+
+def _apply_text_filter(query: OrmQuery, column: Any, value: Optional[str], all_sentinel: str) -> OrmQuery:
+    """Applies case-insensitive exact/pattern filter when value is provided and not the 'all' sentinel."""
+    if value and value.strip() and value.strip().lower() != all_sentinel.lower():
+        return query.filter(column.ilike(value.strip()))
+    return query
+
+
+def _apply_value_tier_filter(query: OrmQuery, value_tier: Optional[str]) -> OrmQuery:
+    """Filters base customer query by empirical spend tier thresholds."""
+    if not value_tier or not value_tier.strip() or value_tier.strip().lower() == "all tiers":
+        return query
+
+    tier = value_tier.strip().lower()
+    if "vip" in tier:
+        return query.filter(Order.order_amount >= VIP_THRESHOLD)
+    elif "mid" in tier:
+        return query.filter(Order.order_amount >= CORE_THRESHOLD, Order.order_amount < VIP_THRESHOLD)
+    elif "core" in tier:
+        return query.filter(Order.order_amount < CORE_THRESHOLD)
+    return query
+
+
+def _apply_customer_search(query: OrmQuery, search: Optional[str]) -> OrmQuery:
+    """Filters query across customer_id, customer_name, and location."""
+    if not search or not search.strip():
+        return query
+
+    term = search.strip()
+    return query.filter(
+        or_(
+            cast(Customer.customer_id, String) == term,
+            Customer.customer_name.ilike(f"%{term}%"),
+            Customer.location.ilike(f"%{term}%"),
+        )
+    )
+
+
+# =============================================================================
+# Customer Analytics Service Functions
+# =============================================================================
+
+def get_customer_segments(db: Session) -> List[CustomerSegmentItem]:
+    """
+    Calculates customer count, order volume, gross sales, and average order value
+    broken down by customer segment ('Regular', 'New', 'Occasional', 'Premium').
+    """
+    results = (
+        _query_customer_group_aggregates(db, Customer.customer_segment)
         .order_by(desc("gross_sales"))
         .all()
     )
 
     return [
         CustomerSegmentItem(
-            customer_segment=str(r.customer_segment),
+            customer_segment=str(r[0]),
             customer_count=int(r.customer_count),
             order_count=int(r.order_count),
             gross_sales=float(r.gross_sales),
@@ -82,30 +150,20 @@ def get_customer_segments(db: Session) -> List[CustomerSegmentItem]:
 
 
 def get_customer_cities(db: Session) -> List[CustomerCityItem]:
-    """
-    Aggregates customer registrations and revenue across Indian metropolitan cities.
-    """
+    """Aggregates customer registrations and revenue across Indian metropolitan cities."""
     results = (
-        db.query(
-            Customer.location.label("city"),
-            func.count(Customer.customer_id).label("customer_count"),
-            func.count(Order.order_id).label("orders"),
-            func.coalesce(func.sum(Order.order_amount), 0.0).label("gross_sales"),
-            func.coalesce(func.avg(Order.order_amount), 0.0).label("avg_order_val"),
-        )
-        .join(Order, Customer.customer_id == Order.customer_id, isouter=True)
-        .group_by(Customer.location)
+        _query_customer_group_aggregates(db, Customer.location)
         .order_by(desc("gross_sales"))
         .all()
     )
 
     return [
         CustomerCityItem(
-            city=str(r.city),
+            city=str(r[0]),
             customer_count=int(r.customer_count),
-            orders=int(r.orders),
+            orders=int(r.order_count),
             gross_sales=float(r.gross_sales),
-            average_order_value=round(float(r.avg_order_val), 2),
+            average_order_value=round(float(r.avg_order_amount), 2),
         )
         for r in results
     ]
@@ -117,16 +175,8 @@ def get_customer_profiles(db: Session) -> List[CustomerProfileItem]:
     ('Mature', 'Adult', 'Young Adult').
     """
     total_customers = db.query(func.count(Customer.customer_id)).scalar() or 0
-
     results = (
-        db.query(
-            Customer.customer_profile,
-            func.count(Customer.customer_id).label("customer_count"),
-            func.coalesce(func.sum(Order.order_amount), 0.0).label("gross_sales"),
-            func.coalesce(func.avg(Order.order_amount), 0.0).label("avg_order_amount"),
-        )
-        .join(Order, Customer.customer_id == Order.customer_id, isouter=True)
-        .group_by(Customer.customer_profile)
+        _query_customer_group_aggregates(db, Customer.customer_profile)
         .order_by(desc("customer_count"))
         .all()
     )
@@ -137,7 +187,7 @@ def get_customer_profiles(db: Session) -> List[CustomerProfileItem]:
         pct = round((count / total_customers * 100.0), 2) if total_customers > 0 else 0.0
         items.append(
             CustomerProfileItem(
-                customer_profile=str(r.customer_profile),
+                customer_profile=str(r[0]),
                 customer_count=count,
                 percentage=pct,
                 gross_sales=float(r.gross_sales),
@@ -148,9 +198,7 @@ def get_customer_profiles(db: Session) -> List[CustomerProfileItem]:
 
 
 def get_customer_overview(db: Session) -> CustomerOverviewResponse:
-    """
-    Returns high-level aggregate KPI metrics across all 750 Decathlon customers.
-    """
+    """Returns high-level aggregate KPI metrics across all 750 Decathlon customers."""
     agg = (
         db.query(
             func.count(Customer.customer_id).label("total_cust"),
@@ -187,16 +235,17 @@ def get_customer_overview(db: Session) -> CustomerOverviewResponse:
 
     # Dominant customer profile cohort
     top_profile_row = (
-        db.query(
-            Customer.customer_profile,
-            func.count(Customer.customer_id).label("cnt"),
-        )
+        db.query(Customer.customer_profile, func.count(Customer.customer_id).label("cnt"))
         .group_by(Customer.customer_profile)
         .order_by(desc("cnt"))
         .first()
     )
     dominant_profile = str(top_profile_row[0]) if top_profile_row else "Mature"
-    dominant_profile_pct = round((int(top_profile_row[1]) / total_customers * 100.0), 1) if (top_profile_row and total_customers > 0) else 0.0
+    dominant_profile_pct = (
+        round((int(top_profile_row[1]) / total_customers * 100.0), 1)
+        if (top_profile_row and total_customers > 0)
+        else 0.0
+    )
 
     return CustomerOverviewResponse(
         total_customers=total_customers,
@@ -227,12 +276,7 @@ def get_customer_value_tiers(db: Session) -> CustomerValueTiersResponse:
     mid_amts = [float(o[0]) for o in orders if CORE_THRESHOLD <= float(o[0]) < VIP_THRESHOLD]
     core_amts = [float(o[0]) for o in orders if float(o[0]) < CORE_THRESHOLD]
 
-    def _build_tier(
-        tier_id: str,
-        label: str,
-        desc_text: str,
-        amts: List[float],
-    ) -> CustomerValueTierItem:
+    def _build_tier(tier_id: str, label: str, desc_text: str, amts: List[float]) -> CustomerValueTierItem:
         cnt = len(amts)
         tot_rev = sum(amts)
         min_s = min(amts) if amts else 0.0
@@ -268,9 +312,7 @@ def get_customer_value_tiers(db: Session) -> CustomerValueTiersResponse:
 
 
 def get_customer_recency(db: Session) -> CustomerRecencyResponse:
-    """
-    Returns bimonthly recency cohorts relative to fixed anchor date August 31, 2026.
-    """
+    """Returns bimonthly recency cohorts relative to fixed anchor date August 31, 2026."""
     rows = db.query(Order.order_date, Order.order_amount).all()
     total_customers = len(rows)
 
@@ -296,11 +338,7 @@ def get_customer_recency(db: Session) -> CustomerRecencyResponse:
             dorm_days.append(diff)
 
     def _build_cohort(
-        c_id: str,
-        label: str,
-        days_range: str,
-        amts: List[float],
-        days_list: List[int],
+        c_id: str, label: str, days_range: str, amts: List[float], days_list: List[int]
     ) -> CustomerRecencyCohortItem:
         cnt = len(amts)
         tot_rev = sum(amts)
@@ -336,9 +374,7 @@ def get_customer_recency(db: Session) -> CustomerRecencyResponse:
 
 
 def get_customer_sport_affinities(db: Session) -> List[CustomerSportAffinityItem]:
-    """
-    Ranks top sport category preferences by customer order volume and gross revenue.
-    """
+    """Ranks top sport category preferences by customer order volume and gross revenue."""
     total_customers = db.query(func.count(Customer.customer_id)).scalar() or 0
 
     results = (
@@ -385,52 +421,25 @@ def get_customer_list(
     sort_by: str = "spend",
     sort_dir: str = "desc",
 ) -> CustomerListResponse:
-    """
-    Server-side paginated, filterable, sortable customer explorer.
-    """
-    query = (
+    """Server-side paginated, filterable, sortable customer explorer."""
+    base_query = (
         db.query(Customer, Order, Product)
         .join(Order, Customer.customer_id == Order.customer_id)
         .join(Product, Order.product_id == Product.product_id)
     )
 
-    # 1. Search (ID, Customer Name, City)
-    if search and search.strip():
-        term = search.strip()
-        query = query.filter(
-            or_(
-                cast(Customer.customer_id, String) == term,
-                Customer.customer_name.ilike(f"%{term}%"),
-                Customer.location.ilike(f"%{term}%"),
-            )
-        )
+    # Apply search and composable filters through clean helper builders
+    filtered_query = _apply_customer_search(base_query, search)
+    filtered_query = _apply_text_filter(filtered_query, Customer.location, city, "all cities")
+    filtered_query = _apply_text_filter(filtered_query, Customer.customer_segment, segment, "all segments")
+    filtered_query = _apply_text_filter(filtered_query, Customer.customer_profile, profile, "all profiles")
+    filtered_query = _apply_text_filter(filtered_query, Product.sport_category, category, "all categories")
+    filtered_query = _apply_value_tier_filter(filtered_query, value_tier)
 
-    # 2. Composable Filters
-    if city and city.strip() and city.lower() != "all cities":
-        query = query.filter(Customer.location.ilike(city.strip()))
+    # Exact matching records count before pagination
+    total_count = filtered_query.count()
 
-    if segment and segment.strip() and segment.lower() != "all segments":
-        query = query.filter(Customer.customer_segment.ilike(segment.strip()))
-
-    if profile and profile.strip() and profile.lower() != "all profiles":
-        query = query.filter(Customer.customer_profile.ilike(profile.strip()))
-
-    if category and category.strip() and category.lower() != "all categories":
-        query = query.filter(Product.sport_category.ilike(category.strip()))
-
-    if value_tier and value_tier.strip() and value_tier.lower() != "all tiers":
-        v_tier = value_tier.strip().lower()
-        if "vip" in v_tier:
-            query = query.filter(Order.order_amount >= VIP_THRESHOLD)
-        elif "mid" in v_tier:
-            query = query.filter(Order.order_amount >= CORE_THRESHOLD, Order.order_amount < VIP_THRESHOLD)
-        elif "core" in v_tier:
-            query = query.filter(Order.order_amount < CORE_THRESHOLD)
-
-    # Total matching records before pagination
-    total_count = query.count()
-
-    # 3. Whitelisted Sorting
+    # Whitelisted sorting mapping
     sort_column_map = {
         "spend": Order.order_amount,
         "quantity": Order.quantity,
@@ -438,21 +447,17 @@ def get_customer_list(
         "recency": Order.order_date,
         "customer_id": Customer.customer_id,
     }
-
     sort_col = sort_column_map.get(sort_by.lower(), Order.order_amount)
-    # For recency: 'desc' means most recent (newest order date -> desc order_date)
-    # 'asc' means oldest order date -> asc order_date
-    if sort_dir.lower() == "asc":
-        query = query.order_by(asc(sort_col), asc(Customer.customer_id))
-    else:
-        query = query.order_by(desc(sort_col), asc(Customer.customer_id))
 
-    # 4. Pagination
+    order_expr = asc(sort_col) if sort_dir.lower() == "asc" else desc(sort_col)
+    sorted_query = filtered_query.order_by(order_expr, asc(Customer.customer_id))
+
+    # Pagination bounds
     total_pages = max(1, (total_count + page_size - 1) // page_size)
     safe_page = max(1, min(page, total_pages)) if total_count > 0 else 1
     offset = (safe_page - 1) * page_size
 
-    rows = query.offset(offset).limit(page_size).all()
+    rows = sorted_query.offset(offset).limit(page_size).all()
 
     items: List[CustomerListItem] = []
     for c_obj, o_obj, p_obj in rows:
@@ -494,9 +499,7 @@ def get_customer_list(
 
 
 def get_customer_detail(db: Session, customer_id: int) -> Optional[CustomerDetailResponse]:
-    """
-    Returns complete 360-degree customer detail joining Customer, Order, Product, and Shipping.
-    """
+    """Returns complete 360-degree customer detail joining Customer, Order, Product, and Shipping."""
     row = (
         db.query(Customer, Order, Product, Shipping)
         .join(Order, Customer.customer_id == Order.customer_id)
