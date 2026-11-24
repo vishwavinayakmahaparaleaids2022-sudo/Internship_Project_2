@@ -134,7 +134,7 @@ class IntelligenceService:
     # SYSTEM STATUS & GOVERNANCE AUDITING
     # =========================================================================
 
-    def get_system_status(self, db_source: Any = None) -> IntelligenceStatusResponse:
+    def get_system_status(self, db_source: Optional[Union[Session, Any]] = None) -> IntelligenceStatusResponse:
         """
         Conducts an operational health audit of all intelligence components:
         deterministic analytics engines and experimental machine learning models.
@@ -268,7 +268,7 @@ class IntelligenceService:
     # UNIFIED INTELLIGENCE OVERVIEW
     # =========================================================================
 
-    def get_intelligence_overview(self, db_source: Any = None) -> IntelligenceOverviewResponse:
+    def get_intelligence_overview(self, db_source: Optional[Union[Session, Any]] = None) -> IntelligenceOverviewResponse:
         """
         Generates an executive unified dashboard snapshot combining deterministic
         demand intelligence, SCM replenishment risk, and ML governance policies.

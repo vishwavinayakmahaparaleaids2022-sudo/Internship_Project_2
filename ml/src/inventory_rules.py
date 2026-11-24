@@ -3,15 +3,12 @@ Layer 2: Deterministic Inventory Risk & SCM Engine.
 Implements exact, mathematically bounded supply chain rules for low-stock alerts,
 replenishment requirements, stockout vulnerability, days of supply, and priority ordering.
 """
-from typing import Any, Dict, List, Optional, Tuple, Union
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple, Union
 import numpy as np
 import pandas as pd
 
-from ml.src.demand_analytics import (
-    _get_connection,
-    calculate_product_demand_dataframe,
-    get_observation_window,
-)
+if TYPE_CHECKING:
+    from sqlalchemy.orm import Session
 
 
 def calculate_stockout_vulnerability_index(current_stock: int, reorder_level: int) -> float:
@@ -113,6 +110,7 @@ def evaluate_catalog_inventory_risk(source: Any = None) -> List[Dict[str, Any]]:
     """
     Applies deterministic SCM rules to evaluate inventory risk across all 750 catalog SKUs.
     """
+    from ml.src.demand_analytics import calculate_product_demand_dataframe
     df_prod = calculate_product_demand_dataframe(source)
 
     records: List[Dict[str, Any]] = []

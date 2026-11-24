@@ -2,57 +2,83 @@
 Layer 1: Deterministic Demand Analytics Engine.
 Computes demand velocity, product aggregations, category/brand benchmarks,
 ABC Pareto classification, and zero-demand analysis from validated database records.
+Uses explicit SQLAlchemy session injection with isolated pure mathematical calculations.
 """
-import sqlite3
 from pathlib import Path
+import sqlite3
 from typing import Any, Dict, List, Optional, Union
 import numpy as np
 import pandas as pd
 from sqlalchemy.orm import Session
 
+from backend.app.core.database import SessionLocal
 from ml.config import DB_PATH
+from ml.src.inventory_rules import (
+    calculate_days_of_inventory_supply,
+    calculate_replenishment_requirement,
+    calculate_stock_gap,
+    calculate_stockout_vulnerability_index,
+    classify_replenishment_priority,
+)
+
+
+def _execute_query(query: str, source: Any = None) -> pd.DataFrame:
+    """
+    Executes a SQL query and returns a pandas DataFrame.
+    Prioritizes explicit SQLAlchemy Session injection.
+    Falls back to a managed SessionLocal session if source is omitted or None.
+    Supports sqlite3.Connection / Path for external compatibility.
+    """
+    if source is not None and isinstance(source, Session):
+        return pd.read_sql_query(query, source.connection())
+    elif source is not None and hasattr(source, "connection") and callable(getattr(source, "connection")):
+        return pd.read_sql_query(query, source.connection())
+    elif source is not None and isinstance(source, sqlite3.Connection):
+        return pd.read_sql_query(query, source)
+    elif source is not None and hasattr(source, "cursor"):
+        return pd.read_sql_query(query, source)
+    elif source is not None and isinstance(source, (str, Path)):
+        with sqlite3.connect(str(source)) as conn:
+            return pd.read_sql_query(query, conn)
+    else:
+        # Default: managed SQLAlchemy Session
+        with SessionLocal() as session:
+            return pd.read_sql_query(query, session.connection())
 
 
 def _get_connection(source: Any = None):
     """
-    Helper to obtain a usable database connection from sqlite3 path, connection, or SQLAlchemy Session.
+    Backwards-compatible helper to obtain a usable database connection.
+    Preferred pattern: pass explicit SQLAlchemy Session directly or use _execute_query.
     """
-    if source is None:
-        return sqlite3.connect(str(DB_PATH)), True
-    elif isinstance(source, (str, Path)):
-        return sqlite3.connect(str(source)), True
-    elif isinstance(source, sqlite3.Connection):
-        return source, False
-    elif isinstance(source, Session):
-        # SQLAlchemy Session
+    if source is not None and isinstance(source, Session):
         return source.connection(), False
-    elif hasattr(source, "cursor"):
+    elif source is not None and isinstance(source, sqlite3.Connection):
         return source, False
+    elif source is not None and hasattr(source, "cursor"):
+        return source, False
+    elif source is not None and isinstance(source, (str, Path)):
+        return sqlite3.connect(str(source)), True
     else:
         return sqlite3.connect(str(DB_PATH)), True
 
 
-def get_observation_window(source: Any = None) -> Dict[str, Any]:
-    """
-    Calculates the exact historical sales observation window from the database.
-    Denominator for all velocity calculations: total active sales days (inclusive).
-    """
-    conn, should_close = _get_connection(source)
-    query = """
-        SELECT 
-            MIN(order_date) AS min_order_date,
-            MAX(order_date) AS max_order_date,
-            COUNT(order_id) AS total_orders,
-            COALESCE(SUM(quantity), 0) AS total_units_sold,
-            COALESCE(SUM(order_amount), 0.0) AS total_gross_revenue
-        FROM orders
-    """
-    try:
-        df = pd.read_sql_query(query, conn)
-    finally:
-        if should_close:
-            conn.close()
+OBSERVATION_WINDOW_QUERY = """
+    SELECT 
+        MIN(order_date) AS min_order_date,
+        MAX(order_date) AS max_order_date,
+        COUNT(order_id) AS total_orders,
+        COALESCE(SUM(quantity), 0) AS total_units_sold,
+        COALESCE(SUM(order_amount), 0.0) AS total_gross_revenue
+    FROM orders
+"""
 
+
+def compute_observation_window(df: pd.DataFrame) -> Dict[str, Any]:
+    """
+    Pure calculation: extracts observation window metrics from aggregated orders summary.
+    Has zero direct database dependencies.
+    """
     min_date_str = str(df["min_order_date"].iloc[0])
     max_date_str = str(df["max_order_date"].iloc[0])
 
@@ -72,43 +98,64 @@ def get_observation_window(source: Any = None) -> Dict[str, Any]:
     }
 
 
-def calculate_product_demand_dataframe(source: Any = None) -> pd.DataFrame:
+def get_observation_window(source: Any = None) -> Dict[str, Any]:
     """
-    Extracts all 750 catalog products and computes deterministic demand metrics,
-    velocity rates, Pareto ABC classes, and demand tiers.
+    Calculates the exact historical sales observation window from the database.
+    Denominator for all velocity calculations: total active sales days (inclusive).
     """
-    window = get_observation_window(source)
-    total_days = window["total_days"]
-    total_catalog_revenue = window["total_gross_revenue"]
+    df = _execute_query(OBSERVATION_WINDOW_QUERY, source)
+    return compute_observation_window(df)
 
-    conn, should_close = _get_connection(source)
-    query = """
-        SELECT 
-            p.product_id,
-            p.product_name,
-            p.sport_category,
-            p.brand,
-            p.price,
-            p.discount_pct,
-            p.rating,
-            p.stock AS catalog_stock,
-            p.reorder_level,
-            i.current_stock,
-            COUNT(o.order_id) AS total_orders,
-            COALESCE(SUM(o.quantity), 0) AS total_units_sold,
-            COALESCE(SUM(o.order_amount), 0.0) AS total_gross_revenue,
-            MIN(o.order_date) AS first_observed_order_date,
-            MAX(o.order_date) AS last_observed_order_date
-        FROM products p
-        LEFT JOIN inventory i ON p.product_id = i.product_id
-        LEFT JOIN orders o ON p.product_id = o.product_id
-        GROUP BY p.product_id
+
+CATALOG_DEMAND_QUERY = """
+    SELECT 
+        p.product_id,
+        p.product_name,
+        p.sport_category,
+        p.brand,
+        p.price,
+        p.discount_pct,
+        p.rating,
+        p.stock AS catalog_stock,
+        p.reorder_level,
+        i.current_stock,
+        COUNT(o.order_id) AS total_orders,
+        COALESCE(SUM(o.quantity), 0) AS total_units_sold,
+        COALESCE(SUM(o.order_amount), 0.0) AS total_gross_revenue,
+        MIN(o.order_date) AS first_observed_order_date,
+        MAX(o.order_date) AS last_observed_order_date
+    FROM products p
+    LEFT JOIN inventory i ON p.product_id = i.product_id
+    LEFT JOIN orders o ON p.product_id = o.product_id
+    GROUP BY p.product_id
+"""
+
+
+def assign_demand_tier(order_cnt: int) -> str:
     """
-    try:
-        df = pd.read_sql_query(query, conn)
-    finally:
-        if should_close:
-            conn.close()
+    Pure calculation: assigns approved 4-tier demand classification based on order count.
+    """
+    if order_cnt == 0:
+        return "Zero"
+    elif order_cnt == 1:
+        return "Low"
+    elif order_cnt == 2:
+        return "Moderate"
+    else:
+        return "High"
+
+
+def compute_product_demand_metrics(
+    raw_df: pd.DataFrame,
+    total_days: int,
+    total_catalog_revenue: float,
+) -> pd.DataFrame:
+    """
+    Pure calculation: computes demand velocity, Pareto ABC classification,
+    and deterministic SCM replenishment priority on extracted product records.
+    Has zero database dependencies.
+    """
+    df = raw_df.copy()
 
     # Derived demand metrics
     df["total_orders"] = df["total_orders"].astype(int)
@@ -133,20 +180,13 @@ def calculate_product_demand_dataframe(source: Any = None) -> pd.DataFrame:
     df["is_zero_demand"] = df["total_orders"] == 0
 
     # Demand Tier (Approved 4-tier cross-sectional categorization)
-    def assign_demand_tier(order_cnt: int) -> str:
-        if order_cnt == 0:
-            return "Zero"
-        elif order_cnt == 1:
-            return "Low"
-        elif order_cnt == 2:
-            return "Moderate"
-        else:
-            return "High"
-
     df["demand_tier"] = df["total_orders"].apply(assign_demand_tier)
 
     # Sort descending by gross revenue for Pareto ABC analysis
-    df = df.sort_values(by=["total_gross_revenue", "total_units_sold", "product_id"], ascending=[False, False, True]).reset_index(drop=True)
+    df = df.sort_values(
+        by=["total_gross_revenue", "total_units_sold", "product_id"],
+        ascending=[False, False, True],
+    ).reset_index(drop=True)
 
     # Revenue contribution percentages
     if total_catalog_revenue > 0:
@@ -159,7 +199,7 @@ def calculate_product_demand_dataframe(source: Any = None) -> pd.DataFrame:
     # ABC Classification (Pareto: A <= 80%, B <= 95%, C > 95% + Zero revenue)
     # The marginal product that causes cumulative revenue to cross 80% is assigned to A.
     prev_cum = df["cumulative_revenue_pct"].shift(1, fill_value=0.0)
-    
+
     def assign_abc(row_idx: int) -> str:
         rev = df.loc[row_idx, "total_gross_revenue"]
         if rev <= 0:
@@ -179,20 +219,10 @@ def calculate_product_demand_dataframe(source: Any = None) -> pd.DataFrame:
     df["stock_gap"] = np.maximum(0, df["reorder_level"] - df["current_stock"])
     df["required_replenishment_units"] = np.maximum(0, (2 * df["reorder_level"]) - df["current_stock"])
 
-    def compute_svi(row):
-        c_stock = row["current_stock"]
-        r_level = row["reorder_level"]
-        if r_level <= 0:
-            return 1.0 if c_stock <= 0 else 0.0
-        if c_stock <= 0:
-            return 1.0
-        if c_stock < r_level:
-            return round(float(1.0 - (0.5 * (c_stock / r_level))), 4)
-        else:
-            buffer_ratio = (c_stock - r_level) / r_level
-            return round(float(0.5 * max(0.0, 1.0 - buffer_ratio)), 4)
-
-    df["stockout_vulnerability_index"] = df.apply(compute_svi, axis=1)
+    df["stockout_vulnerability_index"] = [
+        calculate_stockout_vulnerability_index(int(s), int(r))
+        for s, r in zip(df["current_stock"], df["reorder_level"])
+    ]
 
     df["days_of_inventory_supply"] = np.where(
         df["units_per_day"] > 0,
@@ -205,26 +235,31 @@ def calculate_product_demand_dataframe(source: Any = None) -> pd.DataFrame:
         "ZERO_OBSERVED_DEMAND",
     )
 
-    def compute_priority(row):
-        c_stock = row["current_stock"]
-        r_level = row["reorder_level"]
-        daily_d = row["units_per_day"]
-        doi = row["days_of_inventory_supply"]
-        if c_stock <= 0:
-            return "CRITICAL_EXPEDITE"
-        if c_stock < (r_level / 2.0) and daily_d > 0:
-            return "CRITICAL_EXPEDITE"
-        if c_stock < r_level:
-            return "REORDER_STANDARD"
-        if daily_d <= 0:
-            return "ZERO_DEMAND_REVIEW"
-        if doi is not None and doi > 180.0 and c_stock >= (2 * r_level):
-            return "OVERSTOCKED"
-        return "HEALTHY"
-
-    df["replenishment_priority"] = df.apply(compute_priority, axis=1)
+    df["replenishment_priority"] = [
+        classify_replenishment_priority(int(s), int(r), float(d), doi)
+        for s, r, d, doi in zip(
+            df["current_stock"],
+            df["reorder_level"],
+            df["units_per_day"],
+            df["days_of_inventory_supply"],
+        )
+    ]
 
     return df
+
+
+def calculate_product_demand_dataframe(source: Any = None) -> pd.DataFrame:
+    """
+    Extracts all 750 catalog products and computes deterministic demand metrics,
+    velocity rates, Pareto ABC classes, and demand tiers using explicit session injection.
+    """
+    window = get_observation_window(source)
+    raw_df = _execute_query(CATALOG_DEMAND_QUERY, source)
+    return compute_product_demand_metrics(
+        raw_df=raw_df,
+        total_days=window["total_days"],
+        total_catalog_revenue=window["total_gross_revenue"],
+    )
 
 
 def get_product_demand_list(
@@ -430,11 +465,16 @@ def calculate_brand_demand_analytics(source: Any = None) -> List[Dict[str, Any]]
     return records
 
 
-def calculate_abc_analysis_summary(source: Any = None) -> Dict[str, Any]:
+def calculate_abc_analysis_summary(
+    source: Any = None,
+    df_prod: Optional[pd.DataFrame] = None,
+) -> Dict[str, Any]:
     """
     Generates summary metrics for ABC Pareto revenue classification.
+    Accepts an optional precomputed product demand DataFrame to avoid redundant queries.
     """
-    df_prod = calculate_product_demand_dataframe(source)
+    if df_prod is None:
+        df_prod = calculate_product_demand_dataframe(source)
     total_skus = len(df_prod)
     total_revenue = float(df_prod["total_gross_revenue"].sum())
 
@@ -470,13 +510,18 @@ def calculate_abc_analysis_summary(source: Any = None) -> Dict[str, Any]:
     }
 
 
-def get_zero_demand_summary(source: Any = None) -> Dict[str, Any]:
+def get_zero_demand_summary(
+    source: Any = None,
+    df_prod: Optional[pd.DataFrame] = None,
+) -> Dict[str, Any]:
     """
     Identifies zero-demand SKUs, category/brand exposures, and retail inventory value risk.
+    Accepts an optional precomputed product demand DataFrame to avoid redundant queries.
     Note: Client dataset provides retail catalog price, not vendor manufacturing cost.
     Inventory value exposure is reported at retail valuation (current_stock * price).
     """
-    df_prod = calculate_product_demand_dataframe(source)
+    if df_prod is None:
+        df_prod = calculate_product_demand_dataframe(source)
     total_skus = len(df_prod)
 
     zero_df = df_prod[df_prod["is_zero_demand"]].copy()
@@ -509,8 +554,8 @@ def get_demand_overview(source: Any = None) -> Dict[str, Any]:
     """
     window = get_observation_window(source)
     df_prod = calculate_product_demand_dataframe(source)
-    abc_summary = calculate_abc_analysis_summary(source)
-    zero_summary = get_zero_demand_summary(source)
+    abc_summary = calculate_abc_analysis_summary(source=source, df_prod=df_prod)
+    zero_summary = get_zero_demand_summary(source=source, df_prod=df_prod)
 
     tier_counts = df_prod["demand_tier"].value_counts().to_dict()
 
