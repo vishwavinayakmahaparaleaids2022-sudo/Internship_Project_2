@@ -7,6 +7,8 @@ import type {
   PaymentMethodSalesItem,
   InventoryOverview,
   ShippingOverview,
+  ShippingMethodItem,
+  ShippingDelayStatsResponse,
   ReturnsAnalytics,
   CustomerSegmentItem,
   HealthResponse,
@@ -56,6 +58,16 @@ export async function fetchInventoryOverview(): Promise<InventoryOverview> {
 
 export async function fetchShippingOverview(): Promise<ShippingOverview> {
   const { data } = await apiClient.get<ShippingOverview>(`${API_V1}/analytics/shipping/overview`);
+  return data;
+}
+
+export async function fetchShippingMethods(): Promise<ShippingMethodItem[]> {
+  const { data } = await apiClient.get<ShippingMethodItem[]>(`${API_V1}/analytics/shipping/methods`);
+  return data;
+}
+
+export async function fetchShippingDelays(): Promise<ShippingDelayStatsResponse> {
+  const { data } = await apiClient.get<ShippingDelayStatsResponse>(`${API_V1}/analytics/shipping/delays`);
   return data;
 }
 

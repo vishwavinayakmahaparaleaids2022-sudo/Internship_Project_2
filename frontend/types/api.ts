@@ -335,6 +335,30 @@ export interface ShippingOverview {
   delivery_performance_percentage: number;
 }
 
+export interface ShippingMethodItem {
+  shipping_method: string;
+  shipment_count: number;
+  average_shipping_cost: number;
+  average_delay: number;
+  on_time_count: number;
+  delayed_count: number;
+}
+
+export interface DelayDistributionItem {
+  delay_days: number;
+  count: number;
+  percentage: number;
+}
+
+export interface ShippingDelayStatsResponse {
+  delay_distribution: DelayDistributionItem[];
+  average_delay: number;
+  median_delay: number;
+  max_delay: number;
+  min_delay: number;
+  risk_distribution: Record<string, number>;
+}
+
 // ─── Returns Analytics ───────────────────────────────────
 export interface ReturnCategoryBreakdown {
   category: string;
@@ -564,11 +588,62 @@ export interface HealthResponse {
   version: string;
 }
 
-// ─── Intelligence Overview ───────────────────────────────
+// ─── Intelligence Overview & Predictions ────────────────
 export interface IntelligenceOverview {
   status: string;
   generated_at: string;
   demand_intelligence: Record<string, unknown>;
   inventory_intelligence: Record<string, unknown>;
   machine_learning_governance: Record<string, unknown>;
+}
+
+export interface ComponentStatus {
+  status: string;
+  component_type: string;
+  description: string;
+  is_experimental: boolean;
+  governance_warning?: string | null;
+  details: Record<string, unknown>;
+}
+
+export interface IntelligenceStatusResponse {
+  system_status: string;
+  generated_at: string;
+  deterministic_engines: Record<string, ComponentStatus>;
+  experimental_models: Record<string, ComponentStatus>;
+}
+
+export interface ShippingDelayPredictionRequest {
+  shipping_method: string;
+  delivery_location: string;
+  sport_category: string;
+  brand: string;
+  customer_profile: string;
+  customer_segment: string;
+  shipping_cost: number;
+  order_amount: number;
+  quantity: number;
+  unit_price: number;
+  discount_pct?: number;
+  planned_lead_time_days: number;
+  order_month: number;
+  order_day_of_week: number;
+  decision_threshold?: number;
+}
+
+export interface ShippingDelayPredictionResponse {
+  status: string;
+  source: string;
+  is_experimental: boolean;
+  warning: string;
+  model_name: string;
+  model_version: string;
+  is_delayed: boolean;
+  delay_probability: number;
+  on_time_probability: number;
+  risk_level: string;
+  operational_recommendation: string;
+  decision_threshold: number;
+  features_used: Record<string, unknown>;
+  generated_at: string;
 }
