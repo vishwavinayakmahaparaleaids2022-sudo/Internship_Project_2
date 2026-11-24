@@ -5,7 +5,7 @@ import type { OverviewKPIs } from '@/types/api';
 import { formatCurrency, formatNumber } from '@/lib/utils/formatting';
 import { useApiData } from '@/hooks/useApiData';
 import { fetchOverviewKPIs } from '@/lib/api/analytics';
-import KPICard from '@/components/dashboard/KPICard';
+import KPICard from '@/components/ui/KPICard';
 import { KPICardSkeleton } from '@/components/ui/LoadingSkeleton';
 import ErrorState from '@/components/ui/ErrorState';
 

@@ -16,7 +16,7 @@ import { useApiData } from '@/hooks/useApiData';
 import { fetchOverviewKPIs, fetchHealth } from '@/lib/api/analytics';
 import PageHeader from '@/components/ui/PageHeader';
 import SalesTrendChart from '@/components/dashboard/SalesTrendChart';
-import CategoryPerformance from '@/components/dashboard/CategoryPerformance';
+import OverviewCategoryList from '@/components/dashboard/OverviewCategoryList';
 import TopProductsTable from '@/components/dashboard/TopProductsTable';
 import InventoryHealth from '@/components/dashboard/InventoryHealth';
 import ShippingPerformance from '@/components/dashboard/ShippingPerformance';
@@ -123,7 +123,7 @@ export default function DashboardPage() {
       {/* ── Category contribution + top products side by side ── */}
       <section className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
         <div className="lg:col-span-2 animate-chart-reveal">
-          <CategoryPerformance />
+          <OverviewCategoryList />
         </div>
         <div className="lg:col-span-3 animate-chart-reveal" style={{ animationDelay: '80ms' }}>
           <TopProductsTable />

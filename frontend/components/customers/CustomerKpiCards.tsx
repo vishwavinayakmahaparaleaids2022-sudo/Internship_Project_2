@@ -5,7 +5,7 @@ import { Users, IndianRupee, ShoppingBag, Award, MapPin } from 'lucide-react';
 import { formatCurrency, formatCurrencyCompact, formatNumber } from '@/lib/utils/formatting';
 import { fetchCustomerOverview } from '@/lib/api/customers';
 import type { CustomerOverviewResponse } from '@/types/api';
-import KPICard from '@/components/dashboard/KPICard';
+import KPICard from '@/components/ui/KPICard';
 import { KPICardSkeleton } from '@/components/ui/LoadingSkeleton';
 import ErrorState from '@/components/ui/ErrorState';
 

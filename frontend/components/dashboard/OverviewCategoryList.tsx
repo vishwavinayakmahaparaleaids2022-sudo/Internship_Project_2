@@ -7,7 +7,7 @@ import { fetchCategorySales } from '@/lib/api/analytics';
 import { ChartSkeleton } from '@/components/ui/LoadingSkeleton';
 import ErrorState from '@/components/ui/ErrorState';
 
-export default function CategoryPerformance() {
+export default function OverviewCategoryList() {
   const { data, loading, error, refetch } = useApiData<CategorySalesItem[]>(fetchCategorySales);
 
   if (loading) return <ChartSkeleton />;

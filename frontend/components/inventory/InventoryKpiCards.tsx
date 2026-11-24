@@ -10,7 +10,7 @@ import {
   PackageCheck,
   Info,
 } from 'lucide-react';
-import KPICard from '@/components/dashboard/KPICard';
+import KPICard from '@/components/ui/KPICard';
 import { KPICardSkeleton } from '@/components/ui/LoadingSkeleton';
 import ErrorState from '@/components/ui/ErrorState';
 import { formatNumber, formatCurrencyCompact, formatCurrency, formatPercent } from '@/lib/utils/formatting';

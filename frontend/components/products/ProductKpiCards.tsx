@@ -5,7 +5,7 @@ import { Package, Warehouse, IndianRupee, AlertTriangle, RefreshCw, EyeOff } fro
 import { formatCurrency, formatNumber } from '@/lib/utils/formatting';
 import { fetchOverviewKPIs, fetchInventoryOverview } from '@/lib/api/analytics';
 import { fetchInventoryRiskOverview, fetchZeroDemandAnalysis } from '@/lib/api/demand';
-import KPICard from '@/components/dashboard/KPICard';
+import KPICard from '@/components/ui/KPICard';
 import { KPICardSkeleton } from '@/components/ui/LoadingSkeleton';
 import ErrorState from '@/components/ui/ErrorState';
 
