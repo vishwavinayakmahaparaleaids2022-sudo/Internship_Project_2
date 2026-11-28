@@ -4,12 +4,18 @@ Exhaustively analyzes data quality, RFM distributions, clustering feasibility, a
 """
 import sqlite3
 import json
+import sys
+from pathlib import Path
 import pandas as pd
 import numpy as np
 from datetime import datetime
 from collections import Counter
 
-DB_PATH = "data/database/sports_retail.db"
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+DB_PATH = str(PROJECT_ROOT / "data" / "database" / "sports_retail.db")
 
 def run_audit():
     conn = sqlite3.connect(DB_PATH)

@@ -69,27 +69,76 @@ Sports-Retail-Analytics/
 ## 🛠 2. Installation & Environment Setup
 
 ### System Prerequisites
-- **Python**: 3.11+
-- **Node.js**: 18.18+ or 20+
-- **OS**: Windows, macOS, or Linux
+- **Python**: 3.11+ (Windows installer: check **"Add python.exe to PATH"**)
+- **Node.js**: 20.9.0+ LTS (Node.js 20 LTS or 22 LTS recommended, with npm) — required by Next.js 16.4.6
+- **OS**: Windows 10/11, macOS, or Linux
+- **Terminal**: Windows Command Prompt (CMD) or PowerShell
 
-### Python Virtual Environment Setup
-```bash
-# Create and activate virtual environment
-python -m venv venv
+---
 
-# Windows (PowerShell)
-.\venv\Scripts\Activate.ps1
+### ⚡ Option A: Automated 1-Click Windows Setup (Recommended)
 
-# Linux / macOS
-source venv/bin/activate
+From the project root folder (`Sports-Retail-Analytics`):
 
-# Install backend dependencies
-pip install -r requirements.txt
+#### Using Windows Command Prompt (CMD):
+```cmd
+setup.bat
 ```
 
-### Frontend Dependencies Setup
-```bash
+#### Using Windows PowerShell:
+```powershell
+.\setup.ps1
+```
+
+**What `setup.bat` / `setup.ps1` does automatically:**
+1. Validates that Python 3.11+ and Node.js/npm are accessible in your PATH.
+2. Creates an isolated Python virtual environment in `.venv`.
+3. Upgrades pip and installs all backend dependencies from `backend\requirements.txt`.
+4. Copies `.env.example` to `.env` (and `frontend\.env.example` to `frontend\.env.local`).
+5. Verifies the SQLite database (`data\database\sports_retail.db`); ingests the client workbook if the database is missing.
+6. Installs all frontend dependencies via `npm install` inside `frontend`.
+
+---
+
+### 💻 Option B: Manual Step-by-Step Setup
+
+If you prefer executing the setup commands manually in your terminal, follow these steps from the project root:
+
+#### Step 1: Configure Python Virtual Environment
+**In Windows Command Prompt (CMD):**
+```cmd
+python -m venv .venv
+call .venv\Scripts\activate.bat
+python -m pip install --upgrade pip
+pip install -r backend\requirements.txt
+```
+
+**In Windows PowerShell:**
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r backend\requirements.txt
+```
+
+*(Note: `requirements.txt` is also mirrored in the project root, so `pip install -r requirements.txt` works identically).*
+
+#### Step 2: Configure Environment Files
+```cmd
+:: Copy environment configuration templates
+copy .env.example .env
+copy frontend\.env.example frontend\.env.local
+```
+*(In PowerShell: `Copy-Item .env.example .env; Copy-Item frontend\.env.example frontend\.env.local`)*
+
+#### Step 3: Initialize Database (If Not Already Built)
+The production database is located at `data/database/sports_retail.db`. If you need to re-create or ingest fresh data from `data/raw/Decathlon_Sports_India.xlsx`:
+```cmd
+python scripts\ingest_data.py
+```
+
+#### Step 4: Install Frontend Dependencies
+```cmd
 cd frontend
 npm install
 cd ..
@@ -97,7 +146,65 @@ cd ..
 
 ---
 
-## 💾 3. Database Ingestion & Data Integrity
+## 🚀 3. Application Startup Instructions
+
+### ⚡ Option A: Automated 1-Click Windows Launch
+
+To launch both the FastAPI backend and Next.js frontend in separate terminal windows with a single command:
+
+#### Using Windows Command Prompt (CMD):
+```cmd
+start.bat
+```
+
+#### Using Windows PowerShell:
+```powershell
+.\start.ps1
+```
+
+---
+
+### 💻 Option B: Manual Startup (Separate Terminals)
+
+#### Terminal 1 — Start FastAPI Backend:
+Open a terminal in the project root:
+```cmd
+:: Command Prompt
+.venv\Scripts\activate.bat
+python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+```powershell
+# PowerShell
+.\.venv\Scripts\Activate.ps1
+python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
+```
+
+- **Backend API URL**: `http://127.0.0.1:8000`
+- **Interactive Swagger Docs**: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+- **ReDoc Documentation**: [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)
+
+#### Terminal 2 — Start Next.js Frontend:
+Open a second terminal in the project root:
+```cmd
+cd frontend
+npm run dev
+```
+
+- **Web Application URL**: [http://localhost:3000](http://localhost:3000)
+
+---
+
+### 📦 Building Frontend for Production
+
+```cmd
+cd frontend
+npm run build
+npm start
+```
+
+---
+
+## 💾 4. Database Ingestion & Data Integrity
 
 The raw transaction data resides in `data/raw/Decathlon_Sports_India.xlsx`. To build or reset the database:
 
@@ -109,33 +216,6 @@ This script executes:
 2. Data extraction from all sheets (`Products`, `Customers`, `Orders`, `Shipping`, `Inventory`).
 3. Relational integrity validation, foreign key checks, and chronological validation.
 4. Idempotent insertion into `data/database/sports_retail.db`.
-
----
-
-## 🚀 4. Application Startup Instructions
-
-### Starting the Backend (FastAPI)
-```bash
-# From the project root
-python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000 --reload
-```
-- **API Base URL**: `http://127.0.0.1:8000`
-- **Swagger Documentation**: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
-- **ReDoc Documentation**: [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)
-
-### Starting the Frontend (Next.js)
-```bash
-cd frontend
-npm run dev
-```
-- **Web Application URL**: [http://localhost:3000](http://localhost:3000)
-
-### Building Frontend for Production
-```bash
-cd frontend
-npm run build
-npm start
-```
 
 ---
 
@@ -280,3 +360,39 @@ npm run build
    - Time-series demand forecasting (Prophet / ARIMA) when multi-year transactional histories become available.
    - External geospatial routing API integration for real-time carrier tracking.
    - Role-based access control (RBAC) if multi-tenant retail operations are introduced.
+
+---
+
+## 🔧 11. Windows Environment Troubleshooting Guide
+
+### 1. `setup.bat` or `pip install` says "requirements.txt not found"
+- Ensure your terminal's working directory is the repository root (`Sports-Retail-Analytics`).
+- Run `setup.bat` or `pip install -r backend\requirements.txt`.
+- Note: Both `backend\requirements.txt` and root `requirements.txt` are provided.
+
+### 2. PowerShell Script Execution Policy Restriction
+If PowerShell displays `running scripts is disabled on this system` when running `.\setup.ps1` or `Activate.ps1`:
+```powershell
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+```
+Then re-run `.\setup.ps1` or `.\start.ps1`.
+
+### 3. "python is not recognized as an internal or external command"
+- Python was installed without checking "Add python.exe to PATH".
+- Re-run the Python 3.11+ installer, choose **Modify**, and check **"Add Python to environment variables"**.
+- Alternatively, test running with the Python launcher: `py -3 -m venv .venv`.
+
+### 4. Port 8000 (Backend) or Port 3000 (Frontend) Already In Use
+If another process occupies port 8000 or 3000, find and terminate it via PowerShell:
+```powershell
+# Identify process using port 8000:
+Get-Process -Id (Get-NetTCPConnection -LocalPort 8000).OwningProcess
+
+# Or run uvicorn on an alternate port:
+python -m uvicorn backend.app.main:app --port 8001
+# (remember to update NEXT_PUBLIC_API_BASE_URL=http://localhost:8001 in frontend/.env.local)
+```
+
+### 5. SQLite Database Locked or Read-Only
+- Ensure no SQLite GUI tool (like DB Browser for SQLite) has an uncommitted write transaction open.
+- The default SQLite file is automatically placed at `data\database\sports_retail.db` and uses absolute path resolution.

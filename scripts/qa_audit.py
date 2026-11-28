@@ -6,6 +6,7 @@ import json
 import sqlite3
 import urllib.request
 import urllib.parse
+from pathlib import Path
 from collections import defaultdict
 
 BASE = "http://127.0.0.1:8000/api/v1"
@@ -43,7 +44,9 @@ def run_qa():
     print("=" * 70)
     
     # Check SQLite direct
-    conn = sqlite3.connect("data/database/sports_retail.db")
+    PROJECT_ROOT = Path(__file__).resolve().parent.parent
+    db_path = PROJECT_ROOT / "data" / "database" / "sports_retail.db"
+    conn = sqlite3.connect(str(db_path))
     cur = conn.cursor()
     
     cur.execute("SELECT COUNT(*) FROM products")

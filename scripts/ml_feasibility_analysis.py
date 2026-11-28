@@ -1,8 +1,15 @@
 import sqlite3
+import sys
+from pathlib import Path
 import pandas as pd
 import numpy as np
 
-conn = sqlite3.connect('data/database/sports_retail.db')
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+DB_PATH = PROJECT_ROOT / "data" / "database" / "sports_retail.db"
+conn = sqlite3.connect(str(DB_PATH))
 
 print('=== 1. SHIPPING DELAY INVESTIGATION ===')
 df_ship = pd.read_sql_query('''
